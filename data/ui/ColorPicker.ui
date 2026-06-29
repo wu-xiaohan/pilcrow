@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- fork change: "Pick your color" dialog -->
+<interface>
+  <requires lib="gtk" version="4.0"/>
+  <requires lib="adw" version="1.0"/>
+  <template class="ApostropheColorPicker" parent="AdwPreferencesDialog">
+    <property name="title" translatable="yes">Pick Your Color</property>
+    <property name="content-width">560</property>
+    <child>
+      <object class="AdwPreferencesPage">
+        <child>
+          <object class="AdwPreferencesGroup">
+            <property name="title" translatable="yes">Colors</property>
+            <property name="description" translatable="yes">Click a color to apply it, or use the star to pin up to two favorites to the main menu.</property>
+            <child>
+              <object class="GtkFlowBox" id="card_flow">
+                <property name="selection-mode">none</property>
+                <property name="homogeneous">true</property>
+                <property name="column-spacing">12</property>
+                <property name="row-spacing">12</property>
+                <property name="min-children-per-line">2</property>
+                <property name="max-children-per-line">3</property>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
+    </child>
+  </template>
+</interface>

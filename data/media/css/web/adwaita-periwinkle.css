@@ -1,0 +1,19 @@
+/* fork change: generated from apostrophe/color_themes.py (Periwinkle) */
+@import url("base.css");
+
+:root {
+  --text-color: #45506E;
+  --background-color: #E4EAF6;
+  --alt-background-color: #D9DEEA;
+  --link-color: #6477A8;
+  --blockquote-text-color: #45506E;
+  --blockquote-border-color: #CDD3DD;
+  --header-border-color: #6477A8;
+  --hr-background-color: #6477A8;
+  --table-tr-border-color: #CDD3DD;
+  --table-td-border-color: #CDD3DD;
+  --kbd-text-color: #45506E;
+  --kbd-background-color: #CDD3DD;
+  --kbd-border-color: #D9DEEA;
+  --kbd-shadow-color: #C2C7D1;
+}

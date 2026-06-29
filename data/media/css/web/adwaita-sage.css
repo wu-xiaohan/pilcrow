@@ -1,0 +1,19 @@
+/* fork change: generated from apostrophe/color_themes.py (Sage) */
+@import url("base.css");
+
+:root {
+  --text-color: #4B5547;
+  --background-color: #E6EDE2;
+  --alt-background-color: #DAE1D7;
+  --link-color: #6F8A69;
+  --blockquote-text-color: #4B5547;
+  --blockquote-border-color: #CFD5CB;
+  --header-border-color: #6F8A69;
+  --hr-background-color: #6F8A69;
+  --table-tr-border-color: #CFD5CB;
+  --table-td-border-color: #CFD5CB;
+  --kbd-text-color: #4B5547;
+  --kbd-background-color: #CFD5CB;
+  --kbd-border-color: #DAE1D7;
+  --kbd-shadow-color: #C4C9C0;
+}

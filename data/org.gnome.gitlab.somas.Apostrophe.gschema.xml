@@ -37,16 +37,118 @@
       <default>false</default>
     </key>
     <key name='color-scheme' type='s'>
+      <!-- fork change: added the six custom palettes; default is now sepia -->
       <choices>
         <choice value="system"/>
         <choice value="light"/>
         <choice value="dark"/>
         <choice value="sepia"/>
+        <choice value="lavender-mist"/>
+        <choice value="periwinkle"/>
+        <choice value="soft-sky"/>
+        <choice value="soft-apricot"/>
+        <choice value="warm-sand"/>
+        <choice value="sage"/>
       </choices>
-      <default>"system"</default>
+      <default>"sepia"</default>
       <summary>Color scheme</summary>
       <description>
         Use the color scheme in the application's UI and in the text area.
+      </description>
+    </key>
+    <key name='favourite-colors' type='as'>
+      <!-- fork change: up to two theme ids pinned to the main menu for quick access -->
+      <default>[]</default>
+      <summary>Favourite colors</summary>
+      <description>
+        Theme ids pinned to the main menu's color row for quick access.
+      </description>
+    </key>
+    <key name='font-latin' type='s'>
+      <!-- fork change: Latin/English font for editor + preview -->
+      <choices>
+        <choice value="default"/>
+        <choice value="lora"/>
+        <choice value="shantell-sans"/>
+      </choices>
+      <default>"default"</default>
+      <summary>Latin font</summary>
+      <description>Font used for Latin text in the editor and preview.</description>
+    </key>
+    <key name='font-cjk' type='s'>
+      <!-- fork change: CJK/Chinese font for editor + preview -->
+      <choices>
+        <choice value="default"/>
+        <choice value="source-han-sans"/>
+        <choice value="ma-shan-zheng"/>
+      </choices>
+      <default>"default"</default>
+      <summary>CJK font</summary>
+      <description>Font used for CJK text in the editor and preview.</description>
+    </key>
+    <!-- fork change: background sounds -->
+    <key name='background-sounds-enabled' type='b'>
+      <default>true</default>
+      <summary>Enable background sounds</summary>
+      <description>Show the background-sound buttons in the header bar.</description>
+    </key>
+    <key name='background-sounds-volume' type='i'>
+      <range min='0' max='100'/>
+      <default>60</default>
+      <summary>Background sound volume</summary>
+      <description>Playback volume for background sounds (0–100).</description>
+    </key>
+    <!-- fork change: Pomodoro timer -->
+    <key name='pomodoro-enabled' type='b'>
+      <default>true</default>
+      <summary>Enable the Pomodoro timer</summary>
+      <description>Show the Pomodoro countdown in the header bar.</description>
+    </key>
+    <key name='pomodoro-focus-minutes' type='i'>
+      <range min='1' max='180'/>
+      <default>25</default>
+      <summary>Focus duration (minutes)</summary>
+      <description>Length of a focus session in minutes.</description>
+    </key>
+    <key name='pomodoro-short-break-minutes' type='i'>
+      <range min='1' max='60'/>
+      <default>5</default>
+      <summary>Short break duration (minutes)</summary>
+      <description>Length of a short break in minutes.</description>
+    </key>
+    <key name='pomodoro-long-break-minutes' type='i'>
+      <range min='1' max='120'/>
+      <default>15</default>
+      <summary>Long break duration (minutes)</summary>
+      <description>Length of a long break in minutes.</description>
+    </key>
+    <key name='pomodoro-cycle-length' type='i'>
+      <range min='1' max='12'/>
+      <default>4</default>
+      <summary>Sessions before a long break</summary>
+      <description>Number of focus sessions before a long break.</description>
+    </key>
+    <key name='pomodoro-auto-start-next' type='b'>
+      <default>true</default>
+      <summary>Auto-start next phase</summary>
+      <description>Automatically start the next phase when one completes.</description>
+    </key>
+    <key name='pomodoro-notifications' type='b'>
+      <default>true</default>
+      <summary>Pomodoro notifications</summary>
+      <description>Send a desktop notification on each phase change.</description>
+    </key>
+    <key name='pomodoro-sound' type='b'>
+      <default>false</default>
+      <summary>Pomodoro sound</summary>
+      <description>Play a sound on each phase change.</description>
+    </key>
+    <key name='bionic-reading' type='b'>
+      <!-- fork change: emphasize word prefixes in the preview (view-only) -->
+      <default>false</default>
+      <summary>Bionic reading</summary>
+      <description>
+        Emphasize the leading part of each word in the preview to aid reading.
       </description>
     </key>
     <key name='spellcheck' type='b'>
@@ -85,6 +187,9 @@
       </description>
     </key>
     <key name='characters-per-line' type='i'>
+      <!-- fork change: add a range so the value stays sane when set from the
+           preferences spin row or via gsettings. Default unchanged (66). -->
+      <range min='40' max='160'/>
       <default>66</default>
       <summary>Characters per line</summary>
       <description>

@@ -65,7 +65,7 @@ install_data(
 ui_config = configuration_data()
 ui_config.set('app-id', application_id)
 ui_config.set('version', meson.project_version() + version_suffix)
-ui_config.set('package_url', 'https://apps.gnome.org/Apostrophe/')
+ui_config.set('package_url', 'https://github.com/wu-xiaohan/pilcrow')
 ui_preconfigured_files = files(
   'ui/About.ui.in'
 )
@@ -95,8 +95,23 @@ message(datadir)
 subdir('icons')
 subdir('styles')
 
+# fork change: bundle per-script fonts so fontconfig (and thus both Pango in the
+# editor and WebKitGTK in the preview) can resolve them by family name offline.
+# Installed to <datadir>/fonts, the same place as Fira; the Flatpak manifest runs
+# fc-cache on /app/share/fonts after install.
+install_subdir(
+	'fonts',
+	install_dir: get_option('datadir')
+)
+
 install_subdir(
 	'lua',
+	install_dir: pkgdatadir
+)
+
+# fork change: bundled background-sound loops (instrument/ nature/ break-music)
+install_subdir(
+	'sounds',
 	install_dir: pkgdatadir
 )
 

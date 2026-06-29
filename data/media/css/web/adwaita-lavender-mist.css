@@ -1,0 +1,19 @@
+/* fork change: generated from apostrophe/color_themes.py (Lavender mist) */
+@import url("base.css");
+
+:root {
+  --text-color: #514B70;
+  --background-color: #E9E6F4;
+  --alt-background-color: #DDDAE8;
+  --link-color: #7C6CA6;
+  --blockquote-text-color: #514B70;
+  --blockquote-border-color: #D2CFDC;
+  --header-border-color: #7C6CA6;
+  --hr-background-color: #7C6CA6;
+  --table-tr-border-color: #D2CFDC;
+  --table-td-border-color: #D2CFDC;
+  --kbd-text-color: #514B70;
+  --kbd-background-color: #D2CFDC;
+  --kbd-border-color: #DDDAE8;
+  --kbd-shadow-color: #C6C4CF;
+}

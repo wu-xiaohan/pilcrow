@@ -1,0 +1,135 @@
+<style>
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;padding:1rem 0}
+.theme{border-radius:12px;border:0.5px solid rgba(0,0,0,0.08);padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.name{font-size:15px;font-weight:500}
+.preview{display:flex;flex-direction:column;gap:7px}
+.h{font-size:15px;font-weight:500}
+.body{font-size:13px;line-height:1.6}
+.li{font-size:13px;line-height:1.5}
+.quote{font-size:13px;font-style:italic;line-height:1.5;padding-left:10px}
+.chips{display:flex;flex-direction:column;gap:6px;margin-top:2px}
+.chip{display:flex;align-items:center;gap:8px;font-size:11.5px;cursor:pointer;background:none;border:none;padding:0;width:100%;text-align:left}
+.dot{width:14px;height:14px;border-radius:4px;border:0.5px solid rgba(0,0,0,0.18);flex:none}
+.role{flex:1}
+.hex{font-family:var(--font-mono);letter-spacing:0.02em}
+.more{font-size:12px;align-self:flex-start;background:none;border:none;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+</style>
+
+<h2 class="sr-only">Six soft, low-contrast color palettes for a markdown editor — each showing a background, text, and accent color in lavender, blue, warm, and cool tones.</h2>
+
+<div class="grid">
+
+  <div class="theme" style="background:#E9E6F4">
+    <div class="name" style="color:#6F5E9E">Lavender mist</div>
+    <div class="preview">
+      <div class="h" style="color:#6F5E9E">Today's notes</div>
+      <div class="body" style="color:#514B70">A calm space to write — soft on the screen and easy on the <strong style="font-weight:500;color:#514B70">eyes</strong>.</div>
+      <div class="li" style="color:#514B70"><span style="color:#7C6CA6">•</span> outline the argument</div>
+      <div class="quote" style="color:#514B70;border-left:2px solid #7C6CA6">keep it simple, keep it clear</div>
+    </div>
+    <div class="chips">
+      <button class="chip" data-hex="#E9E6F4"><span class="dot" style="background:#E9E6F4"></span><span class="role" style="color:#514B70">Background</span><span class="hex" style="color:#514B70">#E9E6F4</span></button>
+      <button class="chip" data-hex="#514B70"><span class="dot" style="background:#514B70"></span><span class="role" style="color:#514B70">Text</span><span class="hex" style="color:#514B70">#514B70</span></button>
+      <button class="chip" data-hex="#7C6CA6"><span class="dot" style="background:#7C6CA6"></span><span class="role" style="color:#514B70">Accent</span><span class="hex" style="color:#514B70">#7C6CA6</span></button>
+    </div>
+    <button class="more" style="color:#7C6CA6" onclick="sendPrompt('Show me a few more easy-on-the-eyes markdown themes in the style of Lavender mist')">more like this</button>
+  </div>
+
+  <div class="theme" style="background:#E4EAF6">
+    <div class="name" style="color:#56689C">Periwinkle</div>
+    <div class="preview">
+      <div class="h" style="color:#56689C">Today's notes</div>
+      <div class="body" style="color:#45506E">A calm space to write — soft on the screen and easy on the <strong style="font-weight:500;color:#45506E">eyes</strong>.</div>
+      <div class="li" style="color:#45506E"><span style="color:#6477A8">•</span> outline the argument</div>
+      <div class="quote" style="color:#45506E;border-left:2px solid #6477A8">keep it simple, keep it clear</div>
+    </div>
+    <div class="chips">
+      <button class="chip" data-hex="#E4EAF6"><span class="dot" style="background:#E4EAF6"></span><span class="role" style="color:#45506E">Background</span><span class="hex" style="color:#45506E">#E4EAF6</span></button>
+      <button class="chip" data-hex="#45506E"><span class="dot" style="background:#45506E"></span><span class="role" style="color:#45506E">Text</span><span class="hex" style="color:#45506E">#45506E</span></button>
+      <button class="chip" data-hex="#6477A8"><span class="dot" style="background:#6477A8"></span><span class="role" style="color:#45506E">Accent</span><span class="hex" style="color:#45506E">#6477A8</span></button>
+    </div>
+    <button class="more" style="color:#6477A8" onclick="sendPrompt('Show me a few more easy-on-the-eyes markdown themes in the style of Periwinkle')">more like this</button>
+  </div>
+
+  <div class="theme" style="background:#E3EDF6">
+    <div class="name" style="color:#46728F">Soft sky</div>
+    <div class="preview">
+      <div class="h" style="color:#46728F">Today's notes</div>
+      <div class="body" style="color:#3C5267">A calm space to write — soft on the screen and easy on the <strong style="font-weight:500;color:#3C5267">eyes</strong>.</div>
+      <div class="li" style="color:#3C5267"><span style="color:#5483A6">•</span> outline the argument</div>
+      <div class="quote" style="color:#3C5267;border-left:2px solid #5483A6">keep it simple, keep it clear</div>
+    </div>
+    <div class="chips">
+      <button class="chip" data-hex="#E3EDF6"><span class="dot" style="background:#E3EDF6"></span><span class="role" style="color:#3C5267">Background</span><span class="hex" style="color:#3C5267">#E3EDF6</span></button>
+      <button class="chip" data-hex="#3C5267"><span class="dot" style="background:#3C5267"></span><span class="role" style="color:#3C5267">Text</span><span class="hex" style="color:#3C5267">#3C5267</span></button>
+      <button class="chip" data-hex="#5483A6"><span class="dot" style="background:#5483A6"></span><span class="role" style="color:#3C5267">Accent</span><span class="hex" style="color:#3C5267">#5483A6</span></button>
+    </div>
+    <button class="more" style="color:#5483A6" onclick="sendPrompt('Show me a few more easy-on-the-eyes markdown themes in the style of Soft sky')">more like this</button>
+  </div>
+
+  <div class="theme" style="background:#F6E9DD">
+    <div class="name" style="color:#B0744F">Soft apricot</div>
+    <div class="preview">
+      <div class="h" style="color:#B0744F">Today's notes</div>
+      <div class="body" style="color:#6A4F44">A calm space to write — soft on the screen and easy on the <strong style="font-weight:500;color:#6A4F44">eyes</strong>.</div>
+      <div class="li" style="color:#6A4F44"><span style="color:#BE8160">•</span> outline the argument</div>
+      <div class="quote" style="color:#6A4F44;border-left:2px solid #BE8160">keep it simple, keep it clear</div>
+    </div>
+    <div class="chips">
+      <button class="chip" data-hex="#F6E9DD"><span class="dot" style="background:#F6E9DD"></span><span class="role" style="color:#6A4F44">Background</span><span class="hex" style="color:#6A4F44">#F6E9DD</span></button>
+      <button class="chip" data-hex="#6A4F44"><span class="dot" style="background:#6A4F44"></span><span class="role" style="color:#6A4F44">Text</span><span class="hex" style="color:#6A4F44">#6A4F44</span></button>
+      <button class="chip" data-hex="#BE8160"><span class="dot" style="background:#BE8160"></span><span class="role" style="color:#6A4F44">Accent</span><span class="hex" style="color:#6A4F44">#BE8160</span></button>
+    </div>
+    <button class="more" style="color:#BE8160" onclick="sendPrompt('Show me a few more easy-on-the-eyes markdown themes in the style of Soft apricot')">more like this</button>
+  </div>
+
+  <div class="theme" style="background:#F4ECDD">
+    <div class="name" style="color:#937046">Warm sand</div>
+    <div class="preview">
+      <div class="h" style="color:#937046">Today's notes</div>
+      <div class="body" style="color:#5E5141">A calm space to write — soft on the screen and easy on the <strong style="font-weight:500;color:#5E5141">eyes</strong>.</div>
+      <div class="li" style="color:#5E5141"><span style="color:#A37E50">•</span> outline the argument</div>
+      <div class="quote" style="color:#5E5141;border-left:2px solid #A37E50">keep it simple, keep it clear</div>
+    </div>
+    <div class="chips">
+      <button class="chip" data-hex="#F4ECDD"><span class="dot" style="background:#F4ECDD"></span><span class="role" style="color:#5E5141">Background</span><span class="hex" style="color:#5E5141">#F4ECDD</span></button>
+      <button class="chip" data-hex="#5E5141"><span class="dot" style="background:#5E5141"></span><span class="role" style="color:#5E5141">Text</span><span class="hex" style="color:#5E5141">#5E5141</span></button>
+      <button class="chip" data-hex="#A37E50"><span class="dot" style="background:#A37E50"></span><span class="role" style="color:#5E5141">Accent</span><span class="hex" style="color:#5E5141">#A37E50</span></button>
+    </div>
+    <button class="more" style="color:#A37E50" onclick="sendPrompt('Show me a few more easy-on-the-eyes markdown themes in the style of Warm sand')">more like this</button>
+  </div>
+
+  <div class="theme" style="background:#E6EDE2">
+    <div class="name" style="color:#5E7A58">Sage</div>
+    <div class="preview">
+      <div class="h" style="color:#5E7A58">Today's notes</div>
+      <div class="body" style="color:#4B5547">A calm space to write — soft on the screen and easy on the <strong style="font-weight:500;color:#4B5547">eyes</strong>.</div>
+      <div class="li" style="color:#4B5547"><span style="color:#6F8A69">•</span> outline the argument</div>
+      <div class="quote" style="color:#4B5547;border-left:2px solid #6F8A69">keep it simple, keep it clear</div>
+    </div>
+    <div class="chips">
+      <button class="chip" data-hex="#E6EDE2"><span class="dot" style="background:#E6EDE2"></span><span class="role" style="color:#4B5547">Background</span><span class="hex" style="color:#4B5547">#E6EDE2</span></button>
+      <button class="chip" data-hex="#4B5547"><span class="dot" style="background:#4B5547"></span><span class="role" style="color:#4B5547">Text</span><span class="hex" style="color:#4B5547">#4B5547</span></button>
+      <button class="chip" data-hex="#6F8A69"><span class="dot" style="background:#6F8A69"></span><span class="role" style="color:#4B5547">Accent</span><span class="hex" style="color:#4B5547">#6F8A69</span></button>
+    </div>
+    <button class="more" style="color:#6F8A69" onclick="sendPrompt('Show me a few more easy-on-the-eyes markdown themes in the style of Sage')">more like this</button>
+  </div>
+
+</div>
+
+<script>
+document.querySelectorAll('.chip').forEach(function(c){
+  c.addEventListener('click', function(){
+    var hex = c.getAttribute('data-hex');
+    var label = c.querySelector('.hex');
+    var original = label.textContent;
+    try {
+      navigator.clipboard.writeText(hex).then(function(){
+        label.textContent = 'Copied';
+        setTimeout(function(){ label.textContent = original; }, 1000);
+      }).catch(function(){});
+    } catch(e){}
+  });
+});
+</script>

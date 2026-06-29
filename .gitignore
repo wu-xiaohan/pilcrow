@@ -12,3 +12,8 @@ flatpak/*
 .mypy_cache/
 .flatpak/
 .flatpak-builder/
+# fork: build artifacts and the bundle (distributed via Releases, not git)
+build-aux/flatpak/repo/
+*.flatpak
+# fork: music/ is the staging copy; the bundled audio lives in data/sounds/
+music/

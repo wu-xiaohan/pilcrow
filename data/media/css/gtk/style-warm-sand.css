@@ -1,0 +1,31 @@
+/* fork change: generated from apostrophe/color_themes.py (Warm sand) */
+:root {
+  --window-bg-color: #EAE3D4;
+  --window-fg-color: #5E5141;
+
+  --view-bg-color: #F4ECDD;
+  --view-fg-color: var(--window-fg-color);
+
+  --preview-bg-color: #EDE5D6;
+
+  --card-bg-color: var(--view-bg-color);
+  --card-fg-color: var(--view-fg-color);
+
+  --popover-bg-color: var(--view-bg-color);
+  --popover-fg-color: var(--view-fg-color);
+
+  --headerbar-bg-color: var(--view-bg-color);
+  --headerbar-fg-color: var(--view-fg-color);
+  --headerbar-backdrop-color: var(--window-bg-color);
+
+  --dialog-bg-color: var(--view-bg-color);
+  --dialog-fg-color: var(--view-fg-color);
+
+  --sidebar-bg-color: #E0D9CB;
+  --sidebar-backdrop-color: #E8E0D2;
+  --sidebar-fg-color: var(--window-fg-color);
+}
+
+@define-color code_bg_color #DCD4C7;
+
+@define-color link_fg_color #A37E50;

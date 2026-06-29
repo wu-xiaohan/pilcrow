@@ -1,0 +1,19 @@
+/* fork change: generated from apostrophe/color_themes.py (Soft sky) */
+@import url("base.css");
+
+:root {
+  --text-color: #3C5267;
+  --background-color: #E3EDF6;
+  --alt-background-color: #D8E1EA;
+  --link-color: #5483A6;
+  --blockquote-text-color: #3C5267;
+  --blockquote-border-color: #CCD5DD;
+  --header-border-color: #5483A6;
+  --hr-background-color: #5483A6;
+  --table-tr-border-color: #CCD5DD;
+  --table-td-border-color: #CCD5DD;
+  --kbd-text-color: #3C5267;
+  --kbd-background-color: #CCD5DD;
+  --kbd-border-color: #D8E1EA;
+  --kbd-shadow-color: #C1C9D1;
+}

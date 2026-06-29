@@ -161,6 +161,31 @@
   color: var(--accent-fg-color);
 }
 
+/* fork change: round color swatches used by the menu row and the color picker.
+   The per-theme background-color is applied via an inline provider (.t-<id>). */
+.color-swatch {
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 9999px;
+  background-clip: border-box;
+  box-shadow: inset 0 0 0 1px var(--border-color);
+}
+.color-swatch.large {
+  min-width: 52px;
+  min-height: 52px;
+}
+.color-swatch.selected {
+  box-shadow: inset 0 0 0 3px var(--accent-bg-color);
+}
+
+/* fork change: header background-sound icon buttons; the active source is
+   tinted with the accent color, others stay in the default flat state. */
+.background-sound-button.active {
+  color: var(--accent-bg-color);
+}
+
 
 .preview_button_left:dir(ltr):checked{
   border-top-right-radius: 0px;

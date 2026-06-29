@@ -11,10 +11,21 @@
     <file compressed="true" alias="icons/scalable/actions/quotation-symbolic.svg">media/icons/quotation-symbolic.svg</file>
     <file compressed="true" alias="icons/scalable/actions/table-symbolic.svg">media/icons/table-symbolic.svg</file>
     <file compressed="true" alias="icons/scalable/actions/format-text-heading-symbolic.svg">media/icons/format-text-heading-symbolic.svg</file>
+    <!-- fork change: background-sound icons -->
+    <file compressed="true" alias="icons/scalable/actions/piano-symbolic.svg">media/icons/piano-symbolic.svg</file>
+    <file compressed="true" alias="icons/scalable/actions/tree-symbolic.svg">media/icons/tree-symbolic.svg</file>
+    <file compressed="true" alias="icons/scalable/actions/heart-symbolic.svg">media/icons/heart-symbolic.svg</file>
     <file compressed="true" alias="style.css">media/css/gtk/style.css</file>
     <file compressed="true" alias="style-dark.css">media/css/gtk/style-dark.css</file>
     <file compressed="true" alias="style-hc.css">media/css/gtk/style-hc.css</file>
     <file compressed="true" alias="style-sepia.css">media/css/gtk/style-sepia.css</file>
+    <!-- fork change: custom palette chrome/editor stylesheets -->
+    <file compressed="true" alias="style-lavender-mist.css">media/css/gtk/style-lavender-mist.css</file>
+    <file compressed="true" alias="style-periwinkle.css">media/css/gtk/style-periwinkle.css</file>
+    <file compressed="true" alias="style-soft-sky.css">media/css/gtk/style-soft-sky.css</file>
+    <file compressed="true" alias="style-soft-apricot.css">media/css/gtk/style-soft-apricot.css</file>
+    <file compressed="true" alias="style-warm-sand.css">media/css/gtk/style-warm-sand.css</file>
+    <file compressed="true" alias="style-sage.css">media/css/gtk/style-sage.css</file>
     <file compressed="true" preprocess="xml-stripblanks">ui/BottomBar.ui</file>
     <file compressed="true" preprocess="xml-stripblanks">ui/DetailedError.ui</file>
     <file compressed="true" preprocess="xml-stripblanks">ui/Editor.ui</file>
@@ -37,6 +48,7 @@
     <file compressed="true" preprocess="xml-stripblanks">ui/Toolbar.ui</file>
     <file compressed="true" preprocess="xml-stripblanks">ui/ToolbarNarrow.ui</file>
     <file compressed="true" preprocess="xml-stripblanks">ui/ThemeSwitcher.ui</file>
+    <file compressed="true" preprocess="xml-stripblanks">ui/ColorPicker.ui</file>
     <file compressed="true" preprocess="xml-stripblanks">ui/Window.ui</file>
     <file compressed="true" preprocess="xml-stripblanks">ui/AboutHemingway.ui</file>
     <file compressed="true" preprocess="xml-stripblanks">About.ui</file>

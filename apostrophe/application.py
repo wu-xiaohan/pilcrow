@@ -28,7 +28,12 @@ from apostrophe.preferences_dialog import ApostrophePreferencesDialog
 from apostrophe.inhibitor import Inhibitor
 from apostrophe.main_window import MainWindow
 from apostrophe.settings import Settings
-from apostrophe.theme_switcher import Theme
+from apostrophe.theme_switcher import Theme, apply_adw_color_scheme
+from apostrophe.color_picker import ColorPicker
+from apostrophe import color_themes
+from apostrophe.fonts import font_stack
+from apostrophe.pomodoro import PomodoroTimer
+from apostrophe.background_sounds import BackgroundSounds
 
 LOGGER = logging.getLogger('apostrophe')
 
@@ -55,11 +60,22 @@ class Application(Adw.Application):
     def do_startup(self):
         Adw.Application.do_startup(self)
 
-        # Set css theme
-        css_sepia_provider_file = Gio.File.new_for_uri(
-            "resource:///org/gnome/gitlab/somas/Apostrophe/style-sepia.css")
-        self.sepia_style_provider = Gtk.CssProvider()
-        self.sepia_style_provider.load_from_file(css_sepia_provider_file)
+        # fork change: one CSS provider per custom palette (sepia + the six
+        # generated palettes). The active one is added in _set_color_scheme.
+        self.custom_style_providers = {}
+        for theme_id in ["sepia", *color_themes.PALETTES]:
+            provider = Gtk.CssProvider()
+            provider.load_from_file(Gio.File.new_for_uri(
+                "resource:///org/gnome/gitlab/somas/Apostrophe/style-%s.css"
+                % theme_id))
+            self.custom_style_providers[theme_id] = provider
+        self._active_style_provider = None
+
+        # fork change: dynamic provider for the per-script editor font. Layered
+        # at USER priority over the auto-loaded style.css so it overrides the
+        # editor's default font-family without disturbing font-size or colors.
+        self.font_style_provider = Gtk.CssProvider()
+        self._font_provider_added = False
 
         # Style manager
         style_manager = Adw.StyleManager.get_default()
@@ -92,6 +108,25 @@ class Application(Adw.Application):
         action.connect("activate", self.on_preferences)
         self.add_action(action)
 
+        # fork change: open the color picker window
+        action = Gio.SimpleAction.new("pick_color", None)
+        action.connect("activate", self.on_pick_color)
+        self.add_action(action)
+
+        # fork change: checkable bionic-reading toggle, backed by the setting
+        self.add_action(self.settings.create_action("bionic-reading"))
+
+        # fork change: Pomodoro timer (ephemeral per run; starts idle)
+        self.pomodoro = PomodoroTimer(self)
+        action = Gio.SimpleAction.new("pomodoro_toggle", None)
+        action.connect("activate", lambda *_: self.pomodoro.toggle())
+        self.add_action(action)
+
+        # fork change: background sounds (shared player; starts silent). Created
+        # after the timer so it can subscribe to the Pomodoro phase signal.
+        self.background_sounds = BackgroundSounds(self)
+        self.connect("shutdown", lambda *_: self.background_sounds.teardown())
+
         action = Gio.SimpleAction.new("about", None)
         action.connect("activate", self.on_about)
         self.add_action(action)
@@ -121,6 +156,8 @@ class Application(Adw.Application):
 
         self.set_accels_for_action("app.new-window", ["<Ctl>n"])
         self.set_accels_for_action("app.preferences", ["<Ctl>comma"])
+        self.set_accels_for_action("app.bionic-reading", ["<Ctl><Shift>b"])
+        self.set_accels_for_action("app.pomodoro_toggle", ["<Ctl><Shift>p"])
         self.set_accels_for_action("win.open", ["<Ctl>o"])
         self.set_accels_for_action("win.save", ["<Ctl>s"])
         self.set_accels_for_action("win.save_as", ["<Ctl><shift>s"])
@@ -142,6 +179,7 @@ class Application(Adw.Application):
             group.add_window(win)
 
         self._set_color_scheme()
+        self._update_editor_font()
 
         win.present()
 
@@ -241,20 +279,28 @@ class Application(Adw.Application):
         return [window for window in self.get_windows() if isinstance(window, MainWindow)]
 
     def _set_color_scheme(self, *args, **kwargs):
-        theme = Theme.get_current().name
-        sepia = theme == "sepia"
-
         if not self.get_windows():
             return
 
-        if sepia:
-            Gtk.StyleContext.add_provider_for_display(
-                Gdk.Display.get_default(), self.sepia_style_provider,
-                Gtk.STYLE_PROVIDER_PRIORITY_USER)
-        else:
+        # fork change: apply the libadwaita light/dark/system scheme, then swap
+        # in the active palette's chrome/editor provider (sepia or one of the six
+        # custom palettes; light/dark/system use none).
+        scheme = self.settings.get_string("color-scheme")
+        apply_adw_color_scheme(scheme)
+
+        theme = Theme.get_current().name
+        display = Gdk.Display.get_default()
+
+        if self._active_style_provider is not None:
             Gtk.StyleContext.remove_provider_for_display(
-                Gdk.Display.get_default(), self.sepia_style_provider
-            )
+                display, self._active_style_provider)
+            self._active_style_provider = None
+
+        provider = self.custom_style_providers.get(theme)
+        if provider is not None:
+            Gtk.StyleContext.add_provider_for_display(
+                display, provider, Gtk.STYLE_PROVIDER_PRIORITY_USER)
+            self._active_style_provider = provider
 
         for window in self.get_main_windows():
             # refresh markup colors
@@ -263,6 +309,35 @@ class Application(Adw.Application):
             # refresh sourceview styles
             scheme_manager = GtkSource.StyleSchemeManager.get_default()
             window.textview.buffer.set_style_scheme(scheme_manager.get_scheme(theme))
+
+    def _update_editor_font(self, *args, **kwargs):
+        # fork change: apply the per-script font stack to the editor. The editor's
+        # own theme font is Fira Mono / monospace, so Default+Default yields no
+        # provider (identical to today). GtkSourceView highlighting only sets
+        # weight/style, so overriding font-family does not affect it.
+        if not self.get_windows():
+            return
+
+        display = Gdk.Display.get_default()
+        stack = font_stack(self.settings.get_string("font-latin"),
+                           self.settings.get_string("font-cjk"),
+                           "'Fira Mono'", "monospace")
+
+        if stack is None:
+            if self._font_provider_added:
+                Gtk.StyleContext.remove_provider_for_display(
+                    display, self.font_style_provider)
+                self._font_provider_added = False
+            return
+
+        self.font_style_provider.load_from_data(
+            ".apostrophe-editor, .apostrophe-editor text { font-family: %s; }"
+            % stack, -1)
+        if not self._font_provider_added:
+            Gtk.StyleContext.add_provider_for_display(
+                display, self.font_style_provider,
+                Gtk.STYLE_PROVIDER_PRIORITY_USER)
+            self._font_provider_added = True
 
     def on_settings_changed(self, settings, key):
         # TODO: change this ffs
@@ -276,6 +351,15 @@ class Application(Adw.Application):
             case "input-format":
                 for window in self.get_main_windows():
                     window.reload_preview()
+            case "bionic-reading":
+                # fork change: re-render so the transform is applied/removed
+                for window in self.get_main_windows():
+                    window.reload_preview()
+            case "font-latin" | "font-cjk":
+                # fork change: one pair of keys drives both surfaces
+                self._update_editor_font()
+                for window in self.get_main_windows():
+                    window.reload_preview()
             case "sync-scroll":
                 for window in self.get_main_windows():
                     window.reload_preview(reshow=True)
@@ -286,6 +370,7 @@ class Application(Adw.Application):
     def on_new_window(self, _action, _value):
         window = MainWindow(self)
         self._set_color_scheme()
+        self._update_editor_font()
         window.present()
         group = Gtk.WindowGroup.new()
         group.add_window(window)
@@ -293,6 +378,10 @@ class Application(Adw.Application):
     def on_preferences(self, _action, _value):
         preferences_dialog = ApostrophePreferencesDialog()
         preferences_dialog.present(self.get_active_window())
+
+    def on_pick_color(self, _action, _value):
+        # fork change: present the color picker like the preferences dialog
+        ColorPicker().present(self.get_active_window())
 
     def on_about(self, _action, _param):
         # TODO: what about non-csd

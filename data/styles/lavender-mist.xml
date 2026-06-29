@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- fork change: generated from apostrophe/color_themes.py (Lavender mist). GPLv3. -->
+<style-scheme id="lavender-mist" name="Apostrophe Lavender mist" parent-scheme="Adwaita" version="1.0">
+  <author>Apostrophe personal fork</author>
+
+  <color name="view_bg"        value="#E9E6F4"/>
+  <color name="view_fg"        value="#514B70"/>
+
+  <style name="bracket-match"  bold="true"/>
+  <style name="text"           background="view_bg" foreground="view_fg"/>
+</style-scheme>

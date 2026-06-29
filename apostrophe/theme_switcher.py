@@ -17,10 +17,11 @@
 import gi
 
 gi.require_version('Gtk', '4.0')
-from gi.repository import Adw, Gio, GObject, Gtk
+from gi.repository import Adw, Gtk
 
 from apostrophe.helpers import get_media_path
 
+from . import color_themes
 from .settings import Settings
 
 
@@ -37,86 +38,105 @@ class Theme:
 
     @classmethod
     def get_current(cls):
-        current_theme = defaultThemes[0]
+        current_theme = themesById["light"]
         color_scheme = cls.settings.get_string("color-scheme")
-        for theme in defaultThemes:
-            if color_scheme == "system":
-                color_scheme = "dark" if cls.style_manager.get_dark() else "light"
-            if color_scheme == theme.name:
-                current_theme = theme
-        return current_theme
+        if color_scheme == "system":
+            color_scheme = "dark" if cls.style_manager.get_dark() else "light"
+        return themesById.get(color_scheme, current_theme)
 
+
+# fork change: themes with a web-preview stylesheet. Each custom palette
+# (color_themes.PALETTES) maps to its generated adwaita-<id>.css.
 defaultThemes = [
     Theme('light', get_media_path('/media/css/web/adwaita.css')),
     Theme('dark',  get_media_path('/media/css/web/adwaita.css')),
     Theme('sepia', get_media_path('/media/css/web/adwaita-sepia.css')),
 ]
+for _tid in color_themes.PALETTES:
+    defaultThemes.append(
+        Theme(_tid, get_media_path('/media/css/web/adwaita-%s.css' % _tid)))
 
+themesById = {theme.name: theme for theme in defaultThemes}
+
+
+def apply_adw_color_scheme(theme_id):
+    """fork change: map a theme id to a libadwaita color scheme."""
+    style_manager = Adw.StyleManager.get_default()
+    if theme_id == "dark":
+        style_manager.set_color_scheme(Adw.ColorScheme.FORCE_DARK)
+    elif theme_id == "system":
+        style_manager.set_color_scheme(Adw.ColorScheme.PREFER_LIGHT)
+    else:
+        # light, sepia and all custom palettes are light
+        style_manager.set_color_scheme(Adw.ColorScheme.FORCE_LIGHT)
+
+
+def make_swatch(theme_id, on_clicked):
+    """fork change: build a round color swatch button for a theme id.
+
+    `on_clicked` is called with the theme id when activated. Returns the button.
+    """
+    meta = color_themes.meta(theme_id)
+    button = Gtk.Button()
+    button.add_css_class("color-swatch")
+    button.set_tooltip_text(meta["label"])
+    button.connect("clicked", lambda *_: on_clicked(theme_id))
+
+    provider = Gtk.CssProvider()
+    if theme_id == "system" or not meta["bg"]:
+        css = (".color-swatch.t-%s { background: "
+               "linear-gradient(-45deg, #2d2d2d 49.99%%, #ffffff 50.01%%); }" % theme_id)
+    else:
+        css = (".color-swatch.t-%s { background-color: %s; }"
+               % (theme_id, meta["bg"]))
+    provider.load_from_data(css, -1)
+    button.add_css_class("t-%s" % theme_id)
+    button.get_style_context().add_provider(
+        provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+    return button
 
 
 @Gtk.Template(resource_path='/org/gnome/gitlab/somas/Apostrophe/ui/ThemeSwitcher.ui')
 class ThemeSwitcher(Gtk.Box):
     __gtype_name__ = "ThemeSwitcher"
 
-    color_scheme = "light"
-
-    system_selector = Gtk.Template.Child()
-    light_selector = Gtk.Template.Child()
-    sepia_selector = Gtk.Template.Child()
-    dark_selector = Gtk.Template.Child()
+    swatch_box = Gtk.Template.Child()
 
     settings = Settings.new()
-
-    show_system = GObject.property(type=bool, default=True)
-
-    @GObject.Property(type=str)
-    def selected_color_scheme(self):
-        """Read-write integer property."""
-
-        return self.color_scheme
-
-    @selected_color_scheme.setter
-    def selected_color_scheme(self, color_scheme):
-        self.color_scheme = color_scheme
-
-        if color_scheme == "system":
-            self.system_selector.set_active(True)
-            self.style_manager.set_color_scheme(Adw.ColorScheme.PREFER_LIGHT)
-        if color_scheme == "light":
-            self.light_selector.set_active(True)
-            self.style_manager.set_color_scheme(Adw.ColorScheme.FORCE_LIGHT)
-        if color_scheme == "sepia":
-            self.sepia_selector.set_active(True)
-            self.style_manager.set_color_scheme(Adw.ColorScheme.FORCE_LIGHT)
-        if color_scheme == "dark":
-            self.dark_selector.set_active(True)
-            self.style_manager.set_color_scheme(Adw.ColorScheme.FORCE_DARK)
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
 
-        self.style_manager = Adw.StyleManager.get_default()
+        # fork change: the menu row now shows the sepia default plus up to two
+        # pinned favourites and a "Pick your color…" button. Rebuild it whenever
+        # the favourites or the active scheme change.
+        self.settings.connect("changed::favourite-colors", self._rebuild)
+        self.settings.connect("changed::color-scheme", self._rebuild)
+        self._rebuild()
 
-        color_scheme = self.settings.get_string("color-scheme")
-        self.color_scheme = color_scheme
+    def _rebuild(self, *args):
+        child = self.swatch_box.get_first_child()
+        while child:
+            self.swatch_box.remove(child)
+            child = self.swatch_box.get_first_child()
 
-        self.settings.bind(
-            "color-scheme",
-            self,
-            "selected_color_scheme",
-            Gio.SettingsBindFlags.DEFAULT)
+        active = self.settings.get_string("color-scheme")
+        favourites = list(self.settings.get_strv("favourite-colors"))
+        # sepia is always offered; favourites follow (deduped, capped)
+        shown = [color_themes.DEFAULT_SCHEME]
+        for fav in favourites[:color_themes.FAVOURITES_MAX]:
+            if fav not in shown:
+                shown.append(fav)
 
-        self.style_manager.bind_property("system-supports-color-schemes",
-                                         self, "show_system",
-                                         GObject.BindingFlags.SYNC_CREATE)
+        for theme_id in shown:
+            swatch = make_swatch(theme_id, self._on_swatch_clicked)
+            if theme_id == active:
+                swatch.add_css_class("selected")
+            self.swatch_box.append(swatch)
+
+    def _on_swatch_clicked(self, theme_id):
+        self.settings.set_string("color-scheme", theme_id)
 
     @Gtk.Template.Callback()
-    def _on_color_scheme_changed(self, widget, paramspec):
-        if self.system_selector.get_active():
-            self.selected_color_scheme = "system"
-        if self.light_selector.get_active():
-            self.selected_color_scheme = "light"
-        if self.sepia_selector.get_active():
-            self.selected_color_scheme = "sepia"
-        if self.dark_selector.get_active():
-            self.selected_color_scheme = "dark"
+    def _on_pick_clicked(self, _button):
+        self.get_root().get_application().activate_action("pick_color", None)

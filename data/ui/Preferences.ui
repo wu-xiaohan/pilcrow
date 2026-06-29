@@ -25,6 +25,22 @@
                 <property name="subtitle" translatable="yes">Reduce the margins width and increase the text size when possible</property>
               </object>
             </child>
+            <!-- fork change: expose characters-per-line so the editor text
+                 column width is user-adjustable without rebuilding -->
+            <child>
+              <object class="AdwSpinRow" id="characters_per_line_row">
+                <property name="title" translatable="yes">Characters per Line</property>
+                <property name="subtitle" translatable="yes">Width of the editor text column, measured in characters</property>
+                <property name="adjustment">
+                  <object class="GtkAdjustment">
+                    <property name="lower">40</property>
+                    <property name="upper">160</property>
+                    <property name="step-increment">1</property>
+                    <property name="page-increment">10</property>
+                  </object>
+                </property>
+              </object>
+            </child>
             <child>
               <object class="AdwSwitchRow" id="session_restore_row">
                 <property name="visible">False</property>
@@ -52,6 +68,146 @@
                     </style>
                   </object>
                 </child>
+              </object>
+            </child>
+          </object>
+        </child>
+        <!-- fork change: per-script fonts for the editor and preview -->
+        <child>
+          <object class="AdwPreferencesGroup">
+            <property name="title" translatable="yes">Fonts</property>
+            <child>
+              <object class="AdwComboRow" id="latin_font_comborow">
+                <property name="title" translatable="yes">English / Latin Font</property>
+                <signal name="notify::selected" handler="on_latin_font"/>
+              </object>
+            </child>
+            <child>
+              <object class="AdwComboRow" id="cjk_font_comborow">
+                <property name="title" translatable="yes">Chinese / CJK Font</property>
+                <signal name="notify::selected" handler="on_cjk_font"/>
+              </object>
+            </child>
+          </object>
+        </child>
+        <!-- fork change: background sounds. (A custom break-music override could
+             be added here later as another row.) -->
+        <child>
+          <object class="AdwPreferencesGroup">
+            <property name="title" translatable="yes">Background Sounds</property>
+            <child>
+              <object class="AdwSwitchRow" id="bg_sounds_enabled_row">
+                <property name="title" translatable="yes">Enable Background Sounds</property>
+                <property name="subtitle" translatable="yes">Show the sound buttons in the header bar</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSpinRow" id="bg_sounds_volume_row">
+                <property name="title" translatable="yes">Volume</property>
+                <property name="adjustment">
+                  <object class="GtkAdjustment">
+                    <property name="lower">0</property>
+                    <property name="upper">100</property>
+                    <property name="step-increment">5</property>
+                    <property name="page-increment">10</property>
+                  </object>
+                </property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwExpanderRow" id="uploaded_sounds_row">
+                <property name="title" translatable="yes">Your Music</property>
+                <property name="subtitle" translatable="yes">Tracks played by the heart icon</property>
+                <child type="suffix">
+                  <object class="GtkButton" id="add_sound_button">
+                    <property name="valign">center</property>
+                    <property name="icon-name">list-add-symbolic</property>
+                    <property name="tooltip-text" translatable="yes">Add Audio File</property>
+                    <signal name="clicked" handler="on_add_sound"/>
+                    <style>
+                      <class name="flat"/>
+                    </style>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+        <!-- fork change: Pomodoro timer settings -->
+        <child>
+          <object class="AdwPreferencesGroup">
+            <property name="title" translatable="yes">Pomodoro</property>
+            <child>
+              <object class="AdwSwitchRow" id="pomodoro_enabled_row">
+                <property name="title" translatable="yes">Enable Timer</property>
+                <property name="subtitle" translatable="yes">Show a Pomodoro countdown in the header bar</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSpinRow" id="pomodoro_focus_row">
+                <property name="title" translatable="yes">Focus Duration (minutes)</property>
+                <property name="adjustment">
+                  <object class="GtkAdjustment">
+                    <property name="lower">1</property>
+                    <property name="upper">180</property>
+                    <property name="step-increment">1</property>
+                    <property name="page-increment">5</property>
+                  </object>
+                </property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSpinRow" id="pomodoro_short_row">
+                <property name="title" translatable="yes">Short Break (minutes)</property>
+                <property name="adjustment">
+                  <object class="GtkAdjustment">
+                    <property name="lower">1</property>
+                    <property name="upper">60</property>
+                    <property name="step-increment">1</property>
+                    <property name="page-increment">5</property>
+                  </object>
+                </property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSpinRow" id="pomodoro_long_row">
+                <property name="title" translatable="yes">Long Break (minutes)</property>
+                <property name="adjustment">
+                  <object class="GtkAdjustment">
+                    <property name="lower">1</property>
+                    <property name="upper">120</property>
+                    <property name="step-increment">1</property>
+                    <property name="page-increment">5</property>
+                  </object>
+                </property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSpinRow" id="pomodoro_cycle_row">
+                <property name="title" translatable="yes">Sessions Before Long Break</property>
+                <property name="adjustment">
+                  <object class="GtkAdjustment">
+                    <property name="lower">1</property>
+                    <property name="upper">12</property>
+                    <property name="step-increment">1</property>
+                    <property name="page-increment">1</property>
+                  </object>
+                </property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSwitchRow" id="pomodoro_auto_start_row">
+                <property name="title" translatable="yes">Auto-Start Next Phase</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSwitchRow" id="pomodoro_notifications_row">
+                <property name="title" translatable="yes">Notifications</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwSwitchRow" id="pomodoro_sound_row">
+                <property name="title" translatable="yes">Sound</property>
               </object>
             </child>
           </object>

@@ -1,0 +1,19 @@
+/* fork change: generated from apostrophe/color_themes.py (Warm sand) */
+@import url("base.css");
+
+:root {
+  --text-color: #5E5141;
+  --background-color: #F4ECDD;
+  --alt-background-color: #E8E0D2;
+  --link-color: #A37E50;
+  --blockquote-text-color: #5E5141;
+  --blockquote-border-color: #DCD4C7;
+  --header-border-color: #A37E50;
+  --hr-background-color: #A37E50;
+  --table-tr-border-color: #DCD4C7;
+  --table-td-border-color: #DCD4C7;
+  --kbd-text-color: #5E5141;
+  --kbd-background-color: #DCD4C7;
+  --kbd-border-color: #E8E0D2;
+  --kbd-shadow-color: #CFC9BC;
+}

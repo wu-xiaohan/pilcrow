@@ -44,10 +44,15 @@ html {
 body {
   color: var(--text-color);
   background-color: var(--background-color);
-  font-family: "Fira Sans", fira-sans, sans-serif, color-emoji;
+  /* fork change: per-script font stack, injected at runtime via
+     --app-font-family (see preview_web_view.py). Default keeps the theme font. */
+  font-family: var(--app-font-family, "Fira Sans", fira-sans, sans-serif, color-emoji);
   line-height: 1.5;
   word-wrap: break-word;
-  max-width: 980px;
+  /* fork change: preview column width. Defaults to the original 980px but is
+     overridden at runtime via the --app-max-width variable, which is scaled
+     from the editor's "characters-per-line" setting (see preview_web_view.py). */
+  max-width: var(--app-max-width, 980px);
   margin: auto;
   margin-top: var(--topbars-height);
   padding: 0 4em;
@@ -55,6 +60,12 @@ body {
 
 body > :first-child {
   margin-top: 0 !important;
+}
+
+/* fork change: bionic-reading prefix emphasis (preview only). Single rule so
+   the weight is easy to tune; shared by every theme via base.css. */
+.bionic {
+  font-weight: 700;
 }
 
 @media screen and (max-width: 799px) {

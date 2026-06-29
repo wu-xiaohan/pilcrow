@@ -1,57 +1,33 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- fork change: sepia default + pinned favourites + "Pick your color…" -->
 <interface>
   <requires lib="gtk" version="4.0" />
   <template class="ThemeSwitcher" parent="GtkBox">
+    <property name="orientation">vertical</property>
+    <property name="spacing">2</property>
     <style>
       <class name="themeswitcher" />
     </style>
     <child>
-      <object class="GtkBox">
+      <object class="GtkBox" id="swatch_box">
         <property name="halign">center</property>
         <property name="margin-start">12</property>
         <property name="margin-end">12</property>
-        <property name="margin-bottom">6</property>
+        <property name="margin-top">6</property>
+        <property name="margin-bottom">4</property>
         <property name="spacing">8</property>
-        <child>
-          <object class="GtkCheckButton" id="system_selector">
-            <property name="tooltip-text" translatable="yes">Use System Colors</property>
-            <signal name="notify::active" handler="_on_color_scheme_changed" />
-            <style>
-              <class name="system" />
-            </style>
-          </object>
-        </child>
-        <child>
-          <object class="GtkCheckButton" id="light_selector">
-            <property name="group">system_selector</property>
-            <property name="tooltip-text" translatable="yes">Use Light Colors</property>
-            <signal name="notify::active" handler="_on_color_scheme_changed" />
-            <style>
-              <class name="light" />
-            </style>
-          </object>
-        </child>
-        <child>
-          <object class="GtkCheckButton" id="sepia_selector">
-            <property name="group">system_selector</property>
-            <property name="tooltip-text" translatable="yes">Use Sepia Colors</property>
-            <signal name="notify::active" handler="_on_color_scheme_changed" />
-            <style>
-              <class name="sepia" />
-            </style>
-          </object>
-        </child>
-        <child>
-          <object class="GtkCheckButton" id="dark_selector">
-            <property name="group">system_selector</property>
-            <property name="tooltip-text" translatable="yes">Use Dark Colors</property>
-            <property name="halign">center</property>
-            <signal name="notify::active" handler="_on_color_scheme_changed" />
-            <style>
-              <class name="dark" />
-            </style>
-          </object>
-        </child>
+      </object>
+    </child>
+    <child>
+      <object class="GtkButton" id="pick_button">
+        <property name="label" translatable="yes">Pick Your Color…</property>
+        <property name="margin-start">6</property>
+        <property name="margin-end">6</property>
+        <property name="margin-bottom">2</property>
+        <signal name="clicked" handler="_on_pick_clicked" />
+        <style>
+          <class name="flat" />
+        </style>
       </object>
     </child>
   </template>

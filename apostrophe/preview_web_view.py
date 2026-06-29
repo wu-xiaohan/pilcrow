@@ -13,13 +13,16 @@
 # with this program.  If not, see <http://www.gnu.org/licenses/>.
 # END LICENSE
 
+import json
 import math
 import webbrowser
 from pathlib import Path
 
 import gi
 
+from .fonts import font_stack
 from .helpers import get_media_path
+from .settings import Settings
 
 gi.require_version('WebKit', '6.0')
 from gi.repository import GObject, WebKit
@@ -74,10 +77,49 @@ class PreviewWebView(WebKit.WebView):
             """ % (34 + value),
         -1, None, None, None, None
         )
+        # fork change: re-apply the preview width and font after each (re)load,
+        # since the document's inline styles are reset when new HTML is loaded.
+        self._apply_preview_width()
+        self._apply_preview_font()
         self.notify("top_margin")
+
+    # fork change: per-script font stack on the preview body, mirroring the
+    # editor. The preview's theme font is Fira Sans / sans-serif; Default+Default
+    # leaves the variable unset so base.css keeps the original font.
+    def _apply_preview_font(self, *args, **kwargs):
+        stack = font_stack(self.settings.get_string("font-latin"),
+                           self.settings.get_string("font-cjk"),
+                           "'Fira Sans'", "sans-serif")
+        if stack is None:
+            js = ('document.documentElement.style'
+                  '.removeProperty("--app-font-family");')
+        else:
+            js = ('document.documentElement.style.setProperty('
+                  '"--app-font-family", %s);' % json.dumps(stack))
+        self.evaluate_javascript(js, -1, None, None, None, None)
+
+    # fork change: scale the preview column with the editor's
+    # "characters-per-line" setting. The original default of 66 maps to the
+    # original 980px width, so behaviour is unchanged at the default.
+    def _preview_max_width(self):
+        cpl = self.settings.get_int("characters-per-line")
+        return round(980 * cpl / 66)
+
+    def _apply_preview_width(self, *args, **kwargs):
+        self.evaluate_javascript(
+            'document.documentElement.style'
+            '.setProperty("--app-max-width", "%spx");' % self._preview_max_width(),
+            -1, None, None, None, None
+        )
 
     def __init__(self):
         super().__init__()
+
+        # fork change: track the editor column-width setting so the preview
+        # column can be widened to match, and update it live when it changes.
+        self.settings = Settings.new()
+        self.settings.connect("changed::characters-per-line",
+                              self._apply_preview_width)
 
         self.connect("decide-policy", self.on_decide_policy)
 

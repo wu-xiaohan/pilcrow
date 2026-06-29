@@ -108,7 +108,14 @@ class ApostropheTextView(GtkSource.View):
 
         self.settings.bind("characters-per-line", self,
                            "line_chars", Gio.SettingsBindFlags.GET)
-        
+
+        # fork change: re-evaluate font size and column margins immediately
+        # when the characters-per-line preference changes, so the wider/narrower
+        # column takes effect live instead of only after a restart or resize.
+        self.settings.connect(
+            "changed::characters-per-line",
+            lambda *_: (self.update_font_size(), self._update_horizontal_margin()))
+
         # Preview popover
         self.preview_popover = InlinePreview(self)
         action = Gio.SimpleAction.new("open_inline_preview")

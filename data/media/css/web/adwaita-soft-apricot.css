@@ -1,0 +1,19 @@
+/* fork change: generated from apostrophe/color_themes.py (Soft apricot) */
+@import url("base.css");
+
+:root {
+  --text-color: #6A4F44;
+  --background-color: #F6E9DD;
+  --alt-background-color: #EADDD2;
+  --link-color: #BE8160;
+  --blockquote-text-color: #6A4F44;
+  --blockquote-border-color: #DDD2C7;
+  --header-border-color: #BE8160;
+  --hr-background-color: #BE8160;
+  --table-tr-border-color: #DDD2C7;
+  --table-td-border-color: #DDD2C7;
+  --kbd-text-color: #6A4F44;
+  --kbd-background-color: #DDD2C7;
+  --kbd-border-color: #EADDD2;
+  --kbd-shadow-color: #D1C6BC;
+}

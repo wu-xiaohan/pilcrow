@@ -3,12 +3,13 @@
   <requires lib="gtk" version="4.0"/>
   <requires lib="adw" version="1.0"/>
   <object class="AdwAboutDialog" id="AboutDialog">
-    <property name="application_name">Apostrophe</property>
+    <property name="application_name">Pilcrow</property>
     <property name="application_icon">@app-id@</property>
     <property name="version">@version@</property>
-    <property name="copyright" translatable="yes">Copyright (C) 2022, Manuel G., Wolf V.</property>
+    <property name="comments" translatable="yes">Pilcrow is a calm, distraction-free markdown editor — a personalized fork of Apostrophe with per-script fonts, color themes, bionic reading, a Pomodoro timer, and ambient background sounds.</property>
+    <property name="copyright" translatable="yes">Copyright © 2022 Manuel Genovés, Wolf Vollprecht · Pilcrow fork © 2024</property>
     <property name="website">@package_url@</property>
-    <property name="developer-name">Manuel Genovés</property>
+    <property name="developer-name">Apostrophe authors · Pilcrow fork</property>
     <property name="developers">Wolf Vollprecht &lt;w.vollprecht@gmail.com&gt;
 Manuel Genovés &lt;manuel.genoves@gmail.com&gt;
 Gonçalo Silva &lt;goncalossilva@gmail.com&gt;
@@ -18,7 +19,7 @@ Vova Kolobok </property>
     <property name="artists">Tobias Bernard &lt;hi@tobiasbernard.com&gt;</property>
     <property name="designers">Tobias Bernard &lt;hi@tobiasbernard.com&gt;
 Manuel Genovés &lt;manuel.genoves@gmail.com&gt;</property>
-    <property name="issue_url">https://gitlab.gnome.org/World/apostrophe/-/issues</property>
+    <property name="issue_url">https://github.com/wu-xiaohan/pilcrow/issues</property>
     <property name="debug-info-filename">apostrophe-debug-info.txt</property>
     <property name="license_type">gpl-3-0</property>
     

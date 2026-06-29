@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- fork change: generated from apostrophe/color_themes.py (Warm sand). GPLv3. -->
+<style-scheme id="warm-sand" name="Apostrophe Warm sand" parent-scheme="Adwaita" version="1.0">
+  <author>Apostrophe personal fork</author>
+
+  <color name="view_bg"        value="#F4ECDD"/>
+  <color name="view_fg"        value="#5E5141"/>
+
+  <style name="bracket-match"  bold="true"/>
+  <style name="text"           background="view_bg" foreground="view_fg"/>
+</style-scheme>

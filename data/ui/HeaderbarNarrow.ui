@@ -29,6 +29,20 @@
             </style>
           </object>
         </child>
+        <!-- fork change: background-sound icons -->
+        <child type="end">
+          <object class="UploadedButton" id="uploaded_button"/>
+        </child>
+        <child type="end">
+          <object class="NatureButton" id="nature_button"/>
+        </child>
+        <child type="end">
+          <object class="InstrumentButton" id="instrument_button"/>
+        </child>
+        <!-- fork change: minimalist Pomodoro countdown -->
+        <child type="end">
+          <object class="PomodoroButton" id="pomodoro_button"/>
+        </child>
         <style>
           <class name="titlebar"/>
         </style>
@@ -107,6 +121,11 @@
       <item>
         <attribute name="label" translatable="yes">_Focus Mode</attribute>
         <attribute name="action">win.focus_mode</attribute>
+      </item>
+      <!-- fork change: bionic-reading preview toggle -->
+      <item>
+        <attribute name="label" translatable="yes">_Bionic Reading</attribute>
+        <attribute name="action">app.bionic-reading</attribute>
       </item>
     </section>
     <section>

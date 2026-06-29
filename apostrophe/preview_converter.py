@@ -4,6 +4,7 @@ from threading import Thread
 from gi.repository import GLib
 
 from apostrophe import helpers
+from apostrophe.bionic import bionic
 from apostrophe.settings import Settings
 from apostrophe.theme_switcher import Theme, ThemeSwitcher
 
@@ -57,5 +58,12 @@ class PreviewConverter:
                 args.append ('--highlight-style=breezedark')
 
             text = helpers.pandoc_convert(text, fr=fr, to="html5", args=args)
+
+            # fork change: optional bionic-reading transform of the rendered
+            # HTML. This is preview-only and never touches the source markdown
+            # or the saved file. To extend bionic to exported HTML/PDF later,
+            # apply bionic() in the export pipeline (export_dialog.py) instead.
+            if Settings.new().get_boolean("bionic-reading"):
+                text = bionic(text)
 
             GLib.idle_add(callback, text, *user_data)

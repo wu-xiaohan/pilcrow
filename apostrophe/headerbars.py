@@ -26,6 +26,12 @@ from .open_popover import ApostropheOpenPopover
 from .preview_layout_switcher import PreviewLayoutSwitcher
 from .settings import Settings
 from .theme_switcher import ThemeSwitcher
+# fork change: imported so the PomodoroButton GType is registered for the
+# Headerbar/HeaderbarNarrow templates that reference it.
+from .pomodoro import PomodoroButton  # noqa: F401
+# fork change: register the background-sound button GTypes for the templates.
+from .background_sounds import (  # noqa: F401
+    InstrumentButton, NatureButton, UploadedButton)
 
 
 @Gtk.Template(resource_path='/org/gnome/gitlab/somas/Apostrophe/ui/Headerbar.ui')

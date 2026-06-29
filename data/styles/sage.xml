@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- fork change: generated from apostrophe/color_themes.py (Sage). GPLv3. -->
+<style-scheme id="sage" name="Apostrophe Sage" parent-scheme="Adwaita" version="1.0">
+  <author>Apostrophe personal fork</author>
+
+  <color name="view_bg"        value="#E6EDE2"/>
+  <color name="view_fg"        value="#4B5547"/>
+
+  <style name="bracket-match"  bold="true"/>
+  <style name="text"           background="view_bg" foreground="view_fg"/>
+</style-scheme>

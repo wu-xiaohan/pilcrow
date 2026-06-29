@@ -1,7 +1,7 @@
 {
     "app-id": "org.gnome.gitlab.somas.Apostrophe",
     "runtime": "org.gnome.Platform",
-    "runtime-version": "master",
+    "runtime-version": "50",
     "sdk": "org.gnome.Sdk",
     "sdk-extensions": [
         "org.freedesktop.Sdk.Extension.rust-stable"
@@ -10,6 +10,7 @@
     "finish-args": [
         "--socket=fallback-x11",
         "--socket=wayland",
+        "--socket=pulseaudio",
         "--share=ipc",
         "--share=network",
         "--device=dri",
@@ -171,7 +172,7 @@
             "buildsystem": "meson",
             "run-tests": true,
             "config-opts": [
-                "-Dprofile=development"
+                "-Dprofile=default"
             ],
             "sources": [
                 {

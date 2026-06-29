@@ -87,6 +87,13 @@
                 <property name="action-name">win.fullscreen</property>
               </object>
             </child>
+            <!-- fork change: Pomodoro start/pause -->
+            <child>
+              <object class="GtkShortcutsShortcut" id="s1-8p">
+                <property name="title" translatable="yes" context="shortcut window">Pomodoro Start/Pause</property>
+                <property name="action-name">app.pomodoro_toggle</property>
+              </object>
+            </child>
           </object>
         </child>
         <child>
