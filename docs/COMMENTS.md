@@ -107,14 +107,17 @@ with file access, such as Claude Code. Claude then writes review comments, or re
 yours, into the comments file, and they appear in the sidebar as it works. The document
 must be saved first.
 
-**Ask Claude** on a comment (✦) runs Claude Code headless (`claude -p`) in the document's
-folder. It uses the account you're signed in to with `claude`, so there's no API key, and
+**Ask Claude** on a comment (✦) runs Claude Code headless (`claude -p`) in an empty
+folder of its own (under `~/.cache/pilcrow-claude`, removed afterwards). It uses the account you're signed in to with `claude`, so there's no API key, and
 it runs with:
 
 - `--model sonnet`, the latest Sonnet: quick and light on your plan's usage. Change
   `MODEL` in `apostrophe/comments_claude.py` to use another model;
-- tools limited to `Read, Glob, Grep, WebSearch, WebFetch` and `--permission-mode dontAsk`,
-  so it can research but can't edit files or run commands;
+- tools limited to `WebSearch, WebFetch` and `--permission-mode dontAsk`, so it can
+  research but can't read or edit files or run commands. Everything it needs from the
+  document is in the message. A document can contain text written to steer Claude (a
+  downloaded file, say); with no file access, there's nothing local such text could make it
+  read and send out;
 - `--json-schema`, so the reply comes back as `{answer, suggestion?, sources?}`. Pilcrow
   adds it to the thread as a reply from "Claude", with the sources as links;
 - `--append-system-prompt` with the answering style: lead with the answer, keep it short
@@ -142,6 +145,13 @@ flatpak run --command=gsettings org.gnome.gitlab.somas.Apostrophe set \
 ```
 
 **Flatpak:** Claude Code is installed on the host, so the Flatpak runs it with
-`flatpak-spawn --host`. That needs the `--talk-name=org.freedesktop.Flatpak` permission,
-which the manifest in `build-aux/flatpak` grants. It also means Ask Claude runs `claude` on
-your host system, outside the sandbox (with Claude's own read-only tool limits above).
+`flatpak-spawn --host`. That needs the `--talk-name=org.freedesktop.Flatpak` permission.
+The manifest doesn't grant it, since it lets the app run any command on the host and so
+lifts the sandbox; turn it on only if you use Ask Claude:
+
+```sh
+flatpak override --user --talk-name=org.freedesktop.Flatpak org.gnome.gitlab.somas.Apostrophe
+```
+
+Ask Claude then runs `claude` on your host system, outside the sandbox, with the tool
+limits above.

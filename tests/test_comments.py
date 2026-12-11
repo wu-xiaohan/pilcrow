@@ -96,6 +96,12 @@ class PreviewSelectionTests(unittest.TestCase):
     def test_cjk(self):
         self.assertEqual(self.find("测试内容"), "测试**内容")
 
+    def test_many_occurrences(self):
+        # The right occurrence wins even past thousands of earlier matches.
+        src = "is " * 5000 + "the target is here"
+        r = m.source_range("is", "the target ", 0.99, src)
+        self.assertEqual(r, (len(src) - len("is here"), len(src) - len(" here")))
+
     def test_missing(self):
         self.assertIsNone(self.find("nothing like this"))
         self.assertIsNone(self.find("  "))
@@ -109,6 +115,11 @@ class ResolveTests(unittest.TestCase):
         text = "one two\nthree four"
         self.assertEqual(m.resolve("two three", None, None, text), (4, 13))
         self.assertIsNone(m.resolve("two three", None, None, text, fuzzy=False))
+
+    def test_context_picks_occurrence_past_thousands(self):
+        text = "a cat. " * 3000 + "another cat there."
+        r = m.resolve("cat", "another ", " there", text)
+        self.assertEqual(text[r[0] - 8:r[1] + 6], "another cat there")
 
     def test_context_picks_occurrence(self):
         text = "a cat here. another cat there."
@@ -196,6 +207,20 @@ class MergeTests(unittest.TestCase):
         self.assertEqual(len(m.merge([self.c("1")], [self.c("1")], [], set())), 1)
         self.assertEqual(m.merge([], [], [self.c("gone")], {"gone"}), [])
 
+    def test_reused_id_of_deleted_comment_is_kept(self):
+        old = self.c("claude-1", "old body")
+        tombstones = {old.id: m.tombstone(old)}
+        self.assertEqual(m.merge([], [], [old], tombstones), [])   # resurrected copy: dropped
+        new = self.c("claude-1", "new body")
+        self.assertEqual([x.body for x in m.merge([], [], [new], tombstones)], ["new body"])
+
+    def test_missing_ids_are_detected(self):
+        self.assertTrue(m.has_missing_ids(b'{"comments": [{"quote": "a", "body": "b"}]}'))
+        self.assertTrue(m.has_missing_ids(
+            b'{"comments": [{"id": "x", "body": "b", "replies": [{"body": "r"}]}]}'))
+        self.assertFalse(m.has_missing_ids(b'{"comments": [{"id": "x", "body": "b"}]}'))
+        self.assertFalse(m.has_missing_ids(b"not json"))
+
 
 class ClaudeTests(unittest.TestCase):
     def test_message_for_passage(self):
@@ -209,7 +234,7 @@ class ClaudeTests(unittest.TestCase):
     def test_message_for_whole_document(self):
         text = cc.message(cc.ClaudeAsk(None, "", "All of it", [cc.AskMessage("A", "thoughts?")]))
         self.assertIn("<document>\nAll of it\n</document>", text)
-        self.assertIn("hasn't been saved", text)
+        self.assertNotIn("/d/", text)   # no file path: Claude has no file access
 
     def test_parse_structured(self):
         out = json.dumps({"type": "result", "subtype": "success", "is_error": False,
@@ -226,9 +251,10 @@ class ClaudeTests(unittest.TestCase):
         with self.assertRaises(cc.ClaudeError):
             cc.parse("garbage", "boom", 1)
 
-    def test_arguments_are_read_only(self):
+    def test_arguments_allow_only_the_web(self):
         args = cc.arguments()
-        self.assertEqual(args[args.index("--tools") + 1], "Read,Glob,Grep,WebSearch,WebFetch")
+        self.assertEqual(args[args.index("--tools") + 1], "WebSearch,WebFetch")
+        self.assertEqual(args[args.index("--allowedTools") + 1], "WebSearch,WebFetch")
         self.assertIn("dontAsk", args)
         json.loads(args[args.index("--json-schema") + 1])
 
@@ -236,6 +262,12 @@ class ClaudeTests(unittest.TestCase):
         text = cc.review_prompt("respond", "/d/e.md", "/d/e.md.comments.json")
         self.assertIn("Comments file: /d/e.md.comments.json", text)
         self.assertIn('"replies" array', text)
+
+    def test_review_prompt_ids_are_fresh(self):
+        a = cc.review_prompt("review", "/d/e.md", "/d/e.md.comments.json")
+        b = cc.review_prompt("review", "/d/e.md", "/d/e.md.comments.json")
+        self.assertNotIn('"id": "claude-1"', a)
+        self.assertNotEqual(a, b)
 
 
 if __name__ == "__main__":

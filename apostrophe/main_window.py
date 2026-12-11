@@ -512,7 +512,8 @@ class MainWindow(Adw.ApplicationWindow):
             self.update_headerbar_title()
             self.did_change = False
             # fork change: the comments sidecar follows the document (first save / Save As)
-            self.comments.begin(self._comments_path(), new_content=False)
+            self.comments.begin(self._comments_path(), new_content=False,
+                                unsaveable=self._comments_unsaveable())
             # We add a 1ms delay to the call to avoid race conditions
             # see #456
             GLib.timeout_add(500, self._set_file_monitor, None, 0)
@@ -650,7 +651,8 @@ class MainWindow(Adw.ApplicationWindow):
         else:
             self.textview.set_text(decoded)
             # fork change: load this document's review comments
-            self.comments.begin(self._comments_path(), new_content=True)
+            self.comments.begin(self._comments_path(), new_content=True,
+                                unsaveable=self._comments_unsaveable())
 
             self.preview_security_handler.assert_security_risk(decoded)
             start_iter = self.textview.get_buffer().get_start_iter()
@@ -894,11 +896,19 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _comments_path(self):
         """Local path of the document (comments live next to it), or None
-        for untitled, remote or bundled (resource://) documents."""
+        for untitled or bundled (resource://) documents, and remote ones
+        that GVFS can't give a local path for. Remote documents mounted by
+        GVFS (sftp://, smb://…) have one under /run/user/…/gvfs."""
         gfile = self.current.gfile
-        if gfile is None or not gfile.is_native():
+        if gfile is None or gfile.has_uri_scheme("resource"):
             return None
         return gfile.get_path()
+
+    def _comments_unsaveable(self):
+        """A document that has a file, but no local path for its sidecar."""
+        gfile = self.current.gfile
+        return (gfile is not None and not gfile.has_uri_scheme("resource")
+                and gfile.get_path() is None)
 
     def do_dispose(self):
         self.delete_snapshot()

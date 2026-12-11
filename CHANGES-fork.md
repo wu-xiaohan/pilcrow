@@ -200,7 +200,7 @@ they follow edits, and are polled and merged so other tools can add comments liv
 
 Claude can take part two ways: **Review with Claude** copies a prompt for your own Claude
 session, which writes comments into the sidecar; **Ask Claude** (✦) runs Claude Code
-headless (`claude -p`, Sonnet, read-only + web tools) and adds its answer as a reply with
+headless (`claude -p`, Sonnet, web tools only) and adds its answer as a reply with
 sources and an optional suggestion. Details in `docs/COMMENTS.md`.
 
 ### What changed
@@ -224,8 +224,8 @@ sources and an optional suggestion. Details in `docs/COMMENTS.md`.
 - `data/org.gnome.gitlab.somas.Apostrophe.gschema.xml` — `comment-author`, `claude-cli-path`.
 - `data/media/icons/pilcrow-{comment,sparkle}-symbolic.svg`, `data/apostrophe.gresource.xml`.
 - `data/media/css/gtk/style.css`, `style-dark.css` — sidebar styling.
-- `build-aux/flatpak/…Apostrophe.json` — `--talk-name=org.freedesktop.Flatpak` so Ask
-  Claude can run the host's `claude`.
+- Ask Claude in the Flatpak needs `flatpak override --user --talk-name=org.freedesktop.Flatpak
+  org.gnome.gitlab.somas.Apostrophe` (not in the manifest: it lifts the sandbox).
 - `build-aux/flatpak/…Apostrophe.json` — `IBUS_ENABLE_SYNC_MODE=0`: the runtime's IBus client
   (1.5.32) otherwise handles each key synchronously and calls `PostProcessKeyEvent`, which
   older host daemons (e.g. 1.5.26) lack — one failed D-Bus round-trip per keystroke, laggy typing.

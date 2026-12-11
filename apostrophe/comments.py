@@ -26,7 +26,8 @@ import gi
 
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
-from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk
+gi.require_version('Pango', '1.0')
+from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk, Pango
 
 from apostrophe import comments_model as model
 from apostrophe.comments_claude import (WHOLE_DOCUMENT_LIMIT, AskMessage, ClaudeAsk,
@@ -73,6 +74,7 @@ class CommentsController(GObject.Object):
         self.claude_started: Dict[str, float] = {}
         self.claude_errors: Dict[str, str] = {}
 
+        self.unsaveable = False   # see begin()
         self._is_open = False
         self._showing_resolved = False
         self._path: Optional[str] = None
@@ -81,7 +83,11 @@ class CommentsController(GObject.Object):
         self._base: List[DocComment] = []
         self._last_synced: Optional[bytes] = None
         self._last_stamp = None
-        self._deleted = set()
+        self._deleted: Dict[str, str] = {}   # id → model.tombstone()
+        self._save_owed = False               # a save was skipped (broken file)
+        self._saved_text: Optional[str] = None   # the document as last loaded/saved
+        self._written: Dict[str, tuple] = {}  # id → (quote, prefix, suffix) on disk
+        self._edit_span: Optional[model.Range] = None   # edited since the last settle
         self._save_id = None
         self._poll_id = None
         self._settle_id = None
@@ -146,15 +152,29 @@ class CommentsController(GObject.Object):
     # ------------------------------------------------------------------
     # Document lifecycle
 
-    def begin(self, path: Optional[str], new_content: bool):
+    def begin(self, path: Optional[str], new_content: bool, unsaveable: bool = False):
         """Call after a document is loaded (`new_content`=True: its text replaced
         the buffer) or saved under a path (False). Untitled documents have no
-        path; their comments live in memory until the first save."""
+        path; their comments live in memory until the first save.
+        `unsaveable`: the document has a file but no local path (a remote
+        file GVFS can't map), so its comments can't be saved at all."""
+        if unsaveable != self.unsaveable:
+            self.unsaveable = unsaveable
+            self.emit("changed")
         if path == self._path:
-            if new_content:          # reloaded from disk: find every comment again
+            self._saved_text = self._buffer_text() if path else None
+            if new_content:
+                # Reloaded from disk (unsaved edits discarded): anchor every
+                # comment to the saved text again, as the sidecar has it.
+                for c in self.comments:
+                    if c.id in self._written:
+                        c.quote, c.prefix, c.suffix = self._written[c.id]
                 self.ranges = {}
                 self._text = None
                 self._reanchor()
+            elif path:
+                # Saved: the sidecar's anchors can now follow the editor.
+                self._save_now()
             self._start_polling()
             return
 
@@ -168,20 +188,24 @@ class CommentsController(GObject.Object):
             self.end()
             self._reset()
             self._path = path
+            self._saved_text = self._buffer_text() if path else None
             self._check_disk()
             self._reanchor()
         else:
-            # First save of an untitled document, or Save As: comments go along.
+            # First save of an untitled document, or Save As: this document
+            # replaced whatever was at `path`, so its comments replace that
+            # file's sidecar (an empty list removes it) rather than merging.
             self._path = path
-            if path and self.comments and not os.path.exists(model.sidecar_path(path)):
-                self._last_synced = None
-                self._last_stamp = None
+            self._saved_text = self._buffer_text() if path else None
+            self.load_error = None
+            self._base = []
+            self._written = {}
+            self._deleted = {}
+            if path:
+                sidecar = model.sidecar_path(path)
+                self._last_synced = _read(sidecar)
+                self._last_stamp = _stamp(sidecar)
                 self._save_now()
-            else:
-                self._last_synced = None
-                self._last_stamp = None
-                self._base = []
-                self._check_disk()
             LOGGER.debug("comments moved from %s to %s", previous, path)
         self._start_polling()
         self._publish()
@@ -191,13 +215,14 @@ class CommentsController(GObject.Object):
         self.end()
         self._reset()
         self._path = None
+        self._saved_text = None
         self._publish()
 
     def end(self):
         """Writes pending changes, stops watching, stops Claude answers."""
         for cid in list(self._runs):
             self.cancel_claude(cid)
-        if self._save_id:
+        if self._save_id or self._save_owed:
             self._save_now()
         self._stop_polling()
 
@@ -206,7 +231,10 @@ class CommentsController(GObject.Object):
         self.ranges = {}
         self._last_pos = {}
         self._base = []
-        self._deleted = set()
+        self._deleted = {}
+        self._save_owed = False
+        self._written = {}
+        self._edit_span = None
         self._last_synced = None
         self._last_stamp = None
         self.load_error = None
@@ -232,6 +260,13 @@ class CommentsController(GObject.Object):
             self._schedule_settle()
             return
         change = model.text_change(old, new)
+        if change is not None:
+            span = (change.location, change.location + change.new_length)
+            if self._edit_span is not None:
+                moved = model.map_range(self._edit_span, change, keep_empty=True)
+                if moved is not None:
+                    span = (min(span[0], moved[0]), max(span[1], moved[1]))
+            self._edit_span = span
         for c in self.comments:
             r = self.ranges.get(c.id)
             if r is None or change is None:
@@ -254,6 +289,7 @@ class CommentsController(GObject.Object):
         self._settle_id = None
         text = self._text if self._text is not None else self._buffer_text()
         self._text = text if self.comments else None
+        span, self._edit_span = self._edit_span, None
         dirty = False
         for c in self.comments:
             r = self.ranges.get(c.id)
@@ -261,12 +297,16 @@ class CommentsController(GObject.Object):
                 self._last_pos[c.id] = r[0]
                 del self.ranges[c.id]
                 r = None
-            if r is None and c.quote:
-                # Deleted text came back (undo), or the file was reloaded.
-                r = model.resolve(c.quote, c.prefix, c.suffix, text,
-                                  near=self._last_pos.get(c.id), fuzzy=False,
-                                  require_context=True)
-                if r is not None:
+            if r is None and c.quote and span is not None:
+                # Deleted text came back (undo, paste): it can only reappear
+                # where the text just changed, so search only around there.
+                pad = len(c.quote) + 64
+                lo, hi = max(0, span[0] - pad), min(len(text), span[1] + pad)
+                found = model.resolve(c.quote, c.prefix, c.suffix, text[lo:hi],
+                                      near=self._last_pos.get(c.id, lo) - lo, fuzzy=False,
+                                      require_context=True)
+                if found is not None and found[0] + lo <= span[1] and found[1] + lo >= span[0]:
+                    r = (found[0] + lo, found[1] + lo)
                     self.ranges[c.id] = r
             if r is not None:
                 quote = text[r[0]:r[1]]
@@ -424,8 +464,8 @@ class CommentsController(GObject.Object):
         if c is None:
             return
         self.cancel_claude(cid)
-        self._deleted.add(cid)
-        self._deleted.update(r.id for r in c.replies)
+        self._deleted[cid] = model.tombstone(c)
+        self._deleted.update((r.id, model.tombstone(r)) for r in c.replies)
         self.comments.remove(c)
         self.ranges.pop(cid, None)
         if self.active_id == cid:
@@ -437,8 +477,10 @@ class CommentsController(GObject.Object):
         c = self.comment(cid)
         if c is None:
             return
+        for r in c.replies:
+            if r.id == reply_id:
+                self._deleted[reply_id] = model.tombstone(r)
         c.replies = [r for r in c.replies if r.id != reply_id]
-        self._deleted.add(reply_id)
         self._schedule_save()
         self.emit("changed")
 
@@ -524,7 +566,7 @@ class CommentsController(GObject.Object):
                 return text
             cut = text.find("\n", WHOLE_DOCUMENT_LIMIT)
             cut = len(text) if cut < 0 else cut + 1
-            return text[:cut] + "\n\n[The document is cut off here. The rest is in the document file.]"
+            return text[:cut] + "\n\n[The document is cut off here; the rest isn't included.]"
         r = self.ranges.get(c.id)
         if r is None or r[1] > len(text):
             return ""
@@ -598,7 +640,10 @@ class CommentsController(GObject.Object):
             GLib.source_remove(self._save_id)
             self._save_id = None
         path = self.sidecar
-        if not path or self.load_error:
+        if not path:
+            return False
+        if self.load_error:
+            self._save_owed = True   # written once the file is fixed or deleted
             return False
 
         # Someone else wrote the file since we last synced: merge first.
@@ -619,7 +664,9 @@ class CommentsController(GObject.Object):
             self._last_stamp = None
             self._base = []
             return False
-        data = model.encode(self.comments, model.about_text(os.path.basename(self._path)))
+        self._save_owed = False
+        written = self._for_disk()
+        data = model.encode(written, model.about_text(os.path.basename(self._path)))
         if data == self._last_synced:
             return False
         try:
@@ -629,10 +676,42 @@ class CommentsController(GObject.Object):
             os.replace(tmp, path)
             self._last_synced = data
             self._last_stamp = _stamp(path)
-            self._base = model.clone(self.comments)
+            self._base = written
+            self._remember_anchors(written)
         except OSError as error:
             LOGGER.warning("couldn't write comments to %s: %s", path, error)
         return False
+
+    def _remember_anchors(self, comments: List[DocComment]):
+        self._written = {c.id: (c.quote, c.prefix, c.suffix) for c in comments}
+
+    def _for_disk(self) -> List[DocComment]:
+        """The comments as the sidecar should hold them: anchored to the
+        document as saved, not to unsaved edits, so discarding those edits
+        (or reloading) doesn't strand the comments. A passage that was itself
+        edited keeps the anchor last written; a new comment on unsaved text
+        is written as it is."""
+        out = model.clone(self.comments)
+        saved = self._saved_text
+        current = self._buffer_text()
+        if saved is None or saved == current:
+            return out
+        change = model.text_change(saved, current)
+        changed_from, changed_to = change.location, change.location + change.new_length
+        for c in out:
+            r = self.ranges.get(c.id)
+            back = None
+            if r is not None and r[1] <= len(current):
+                if r[1] <= changed_from:
+                    back = r
+                elif r[0] >= changed_to:
+                    back = (r[0] - change.delta, r[1] - change.delta)
+            if back is not None:
+                c.quote = saved[back[0]:back[1]]
+                c.prefix, c.suffix = model.context(back, saved)
+            elif c.id in self._written:
+                c.quote, c.prefix, c.suffix = self._written[c.id]
+        return out
 
     def _refresh_contexts(self):
         """Refreshes each anchored comment's prefix/suffix before saving."""
@@ -657,6 +736,8 @@ class CommentsController(GObject.Object):
             if self.load_error:          # a broken file was deleted
                 self.load_error = None
                 self.emit("changed")
+                if self._save_owed:
+                    self._schedule_save()
             return
         data = _read(path)
         # (A broken file put back exactly as last synced must still clear the error.)
@@ -676,10 +757,12 @@ class CommentsController(GObject.Object):
         merged = model.merge(self._base, self.comments, incoming, self._deleted)
         self._base = model.clone(incoming)
         self._last_synced = data
+        self._written.update((c.id, (c.quote, c.prefix, c.suffix)) for c in incoming)
         self.comments = merged
         self._reanchor()
-        if [c.to_json() for c in merged] != [c.to_json() for c in incoming]:
-            self._schedule_save()   # write back our unsaved changes
+        if (self._save_owed or model.has_missing_ids(data)
+                or [c.to_json() for c in merged] != [c.to_json() for c in incoming]):
+            self._schedule_save()   # write back our unsaved changes / stable ids
 
     def _start_polling(self):
         if self._poll_id is None and self._path:
@@ -775,6 +858,14 @@ def relative_time(value: Optional[str]) -> str:
     return d.astimezone().strftime("%x")
 
 
+def _valid_markup(markup: str) -> bool:
+    try:
+        Pango.parse_markup(markup, -1, "\0")
+        return True
+    except GLib.Error:
+        return False
+
+
 def _label(text="", css=(), wrap=True, xalign=0.0, selectable=False, markup=False, lines=0):
     label = Gtk.Label(xalign=xalign, wrap=wrap, selectable=selectable)
     # Keep the natural width small so the sidebar stays narrow; the label
@@ -782,8 +873,11 @@ def _label(text="", css=(), wrap=True, xalign=0.0, selectable=False, markup=Fals
     label.set_max_width_chars(24)
     if wrap:
         label.set_wrap_mode(2)   # Pango.WrapMode.WORD_CHAR
-    if markup:
+    if markup and _valid_markup(text):
         label.set_markup(text)
+    elif markup:   # e.g. crossed emphasis like **a _b** c_: show it as typed
+        label.set_text(re.sub(r"<[^>]*>", "", text).replace("&lt;", "<").replace("&gt;", ">")
+                       .replace("&quot;", '"').replace("&apos;", "'").replace("&amp;", "&"))
     else:
         label.set_text(text)
     if lines:
@@ -1078,7 +1172,11 @@ class CommentsSidebar(Gtk.Box):
         self.review_button.set_tooltip_text(
             _("Copy a prompt that asks Claude to comment here") if has_file
             else _("Save the document first so Claude can open it"))
-        if self._notice_id is None:
+        if self._notice_id is None and self.controller.unsaveable:
+            self.footer_note.set_text(
+                _("This document isn't stored on this computer, so comments on it can't be "
+                  "saved. They last until you close it."))
+        elif self._notice_id is None:
             self.footer_note.set_text(
                 _("Paste the prompt into Claude with file access. Its comments appear here. "
                   "To ask about one comment, use ✦ on it.") if has_file

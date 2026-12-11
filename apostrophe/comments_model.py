@@ -156,6 +156,29 @@ def decode(data: bytes) -> List[DocComment]:
     return comments
 
 
+def has_missing_ids(data: bytes) -> bool:
+    """Whether a sidecar has comments or replies without an "id" (they get
+    one from `normalize_ids`, which should then be written back, since the
+    derived ids change when the content or order changes)."""
+    try:
+        root = json.loads(data.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return False
+    raw = root.get("comments") if isinstance(root, dict) else None
+    if not isinstance(raw, list):
+        return False
+
+    def missing(item):
+        return isinstance(item, dict) and not (isinstance(item.get("id"), str) and item["id"].strip())
+    for c in raw:
+        if missing(c):
+            return True
+        replies = c.get("replies") if isinstance(c, dict) else None
+        if isinstance(replies, list) and any(missing(r) for r in replies):
+            return True
+    return False
+
+
 def encode(comments: List[DocComment], about: Optional[str] = None) -> bytes:
     root = {"version": 1, "comments": [c.to_json() for c in comments]}
     if about:
@@ -276,9 +299,9 @@ def map_range(r: Range, c: TextChange, keep_empty: bool = False) -> Optional[Ran
     return (new_s, new_t) if new_t > new_s else None
 
 
-def _occurrences(quote: str, text: str, limit: int = 2000) -> List[Range]:
+def _occurrences(quote: str, text: str) -> List[Range]:
     out, start = [], 0
-    while len(out) < limit:
+    while True:
         i = text.find(quote, start)
         if i < 0:
             break
@@ -287,17 +310,12 @@ def _occurrences(quote: str, text: str, limit: int = 2000) -> List[Range]:
     return out
 
 
-def _whitespace_insensitive(quote: str, text: str, limit: int = 2000) -> List[Range]:
+def _whitespace_insensitive(quote: str, text: str) -> List[Range]:
     tokens = quote.split()
     if not tokens:
         return []
     pattern = r"\s+".join(re.escape(t) for t in tokens)
-    out = []
-    for m in re.finditer(pattern, text):
-        out.append((m.start(), m.end()))
-        if len(out) >= limit:
-            break
-    return out
+    return [(m.start(), m.end()) for m in re.finditer(pattern, text)]
 
 
 def _match_before(text: str, location: int, prefix: str) -> int:
@@ -354,7 +372,21 @@ def context(r: Range, text: str, length: int = 32) -> Tuple[str, str]:
 # Live merge
 
 
-def _merge_list(base, local, disk, deleted: Set[str], combine):
+def tombstone(item) -> str:
+    """What identifies a deleted comment or reply besides its id, so that a
+    new entry reusing the id (e.g. Claude's "claude-1") isn't taken for it."""
+    return "\x00".join((item.author or "", item.body or "", item.created_at or ""))
+
+
+def _is_deleted(item, deleted) -> bool:
+    if item.id not in deleted:
+        return False
+    if isinstance(deleted, dict):
+        return deleted[item.id] == tombstone(item)
+    return True
+
+
+def _merge_list(base, local, disk, deleted, combine):
     base_by_id = {}
     for b in base:
         base_by_id.setdefault(b.id, b)
@@ -363,7 +395,7 @@ def _merge_list(base, local, disk, deleted: Set[str], combine):
         local_by_id.setdefault(item.id, item)
     result, seen = [], set()
     for d in disk:
-        if d.id in deleted or d.id in seen:
+        if _is_deleted(d, deleted) or d.id in seen:
             continue
         seen.add(d.id)
         lo = local_by_id.get(d.id)
@@ -385,7 +417,7 @@ def _merge_list(base, local, disk, deleted: Set[str], combine):
 
 
 def merge(base: List[DocComment], local: List[DocComment], disk: List[DocComment],
-          deleted: Set[str]) -> List[DocComment]:
+          deleted) -> List[DocComment]:
     """Three-way merge when the sidecar changes on disk while the document is
     open. `base` is the list as last read from / written to disk.
 
@@ -393,7 +425,8 @@ def merge(base: List[DocComment], local: List[DocComment], disk: List[DocComment
     - Changed on both → field by field (local wins per field); replies are
       merged by id the same way.
     - Missing on disk → kept (comments are never deleted by omission).
-      Deleted here (`deleted`) → not resurrected.
+      Deleted here (`deleted`: id → `tombstone()`, or a set of ids) → not
+      resurrected; a different entry that reuses a deleted id is kept.
     """
     def combine(b, lo, d):
         def pick(name):
@@ -456,10 +489,9 @@ def _letters(text: str) -> Tuple[str, List[int]]:
     return "".join(chars), offsets
 
 
-def _find_all(needle: str, hay: str, start: int = 0, end: Optional[int] = None,
-              limit: int = 2000) -> List[int]:
+def _find_all(needle: str, hay: str, start: int = 0, end: Optional[int] = None) -> List[int]:
     found, i = [], hay.find(needle, start, end)
-    while i != -1 and len(found) < limit:
+    while i != -1:
         found.append(i)
         i = hay.find(needle, i + 1, end)
     return found
