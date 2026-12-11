@@ -12,8 +12,16 @@ flatpak/*
 .mypy_cache/
 .flatpak/
 .flatpak-builder/
+
+# macOS Finder cruft
+.DS_Store
+**/.DS_Store
+
+# Dropbox / cloud sync conflict copies (never commit these)
+*conflicted copy*
+
 # fork: build artifacts and the bundle (distributed via Releases, not git)
-build-aux/flatpak/repo/
 *.flatpak
+build-aux/flatpak/repo/
 # fork: music/ is the staging copy; the bundled audio lives in data/sounds/
 music/

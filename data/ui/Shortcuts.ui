@@ -113,6 +113,24 @@
             </child>
           </object>
         </child>
+        <!-- fork change: review comments -->
+        <child>
+          <object class="GtkShortcutsGroup" id="comments">
+            <property name="title" translatable="yes" context="shortcut window">Comments</property>
+            <child>
+              <object class="GtkShortcutsShortcut">
+                <property name="title" translatable="yes" context="shortcut window">Show/Hide Comments</property>
+                <property name="action-name">win.comments</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkShortcutsShortcut">
+                <property name="title" translatable="yes" context="shortcut window">Add Comment</property>
+                <property name="action-name">win.add_comment</property>
+              </object>
+            </child>
+          </object>
+        </child>
         <child>
           <object class="GtkShortcutsGroup" id="markdown">
             <property name="title" translatable="yes" context="shortcut window">Markdown</property>

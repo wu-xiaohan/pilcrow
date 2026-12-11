@@ -188,3 +188,45 @@ new spin row; removing it returns to upstream's hidden-key behaviour.
 To reset just the value at runtime without touching code:
 
     gsettings reset org.gnome.gitlab.somas.Apostrophe characters-per-line
+
+## Review comments + Ask Claude (ported from Pilcrow for macOS)
+
+A comments sidebar (header-bar speech bubble, main menu → *Comments*, `Ctrl+Alt+C`).
+Select text to comment on it or suggest replacement text; with nothing selected, a comment
+is on the whole document. Threads support replies, resolve/reopen and one-click
+**Accept** for suggestions (undoable). Comments live in a JSON sidecar next to the
+document (`essay.md.comments.json`, same format as the macOS app), anchor by quoted text so
+they follow edits, and are polled and merged so other tools can add comments live.
+
+Claude can take part two ways: **Review with Claude** copies a prompt for your own Claude
+session, which writes comments into the sidecar; **Ask Claude** (✦) runs Claude Code
+headless (`claude -p`, Sonnet, web tools only) and adds its answer as a reply with
+sources and an optional suggestion. Details in `docs/COMMENTS.md`.
+
+### What changed
+
+- `apostrophe/comments_model.py` (new) — data model, lenient sidecar decoding, quote
+  anchoring (edit mapping, resolve with prefix/suffix context), three-way merge. Pure Python.
+- `apostrophe/comments_claude.py` (new) — Ask Claude prompt/schema, output parsing, CLI
+  lookup, and the `Gio.Subprocess` runner (via `flatpak-spawn --host` inside Flatpak);
+  the Review with Claude prompts.
+- `apostrophe/comments.py` (new) — `CommentsController` (anchoring on buffer edits,
+  highlights via text tags, Accept through the buffer, sidecar save/poll/merge) and
+  `CommentsSidebar`.
+- `data/ui/Window.ui`, `apostrophe/main_window.py` — sidebar revealer to the right of the
+  editor; `win.comments` / `win.add_comment` actions; load/new/save/close hooks.
+- `data/ui/Headerbar.ui`, `HeaderbarNarrow.ui` — Comments toggle and menu item.
+- `apostrophe/text_view.py` — *Add Comment* in the editor's context menu.
+- `apostrophe/preview_web_view.py`, `preview_handler.py` — *Add Comment* on text selected in
+  the preview (context menu or `Ctrl+Shift+M`); `comments_model.source_range` finds the
+  passage in the Markdown source.
+- `apostrophe/application.py`, `data/ui/Shortcuts.ui` — `Ctrl+Alt+C`, `Ctrl+Shift+M`.
+- `data/org.gnome.gitlab.somas.Apostrophe.gschema.xml` — `comment-author`, `claude-cli-path`.
+- `data/media/icons/pilcrow-{comment,sparkle}-symbolic.svg`, `data/apostrophe.gresource.xml`.
+- `data/media/css/gtk/style.css`, `style-dark.css` — sidebar styling.
+- Ask Claude in the Flatpak needs `flatpak override --user --talk-name=org.freedesktop.Flatpak
+  org.gnome.gitlab.somas.Apostrophe` (not in the manifest: it lifts the sandbox).
+- `build-aux/flatpak/…Apostrophe.json` — `IBUS_ENABLE_SYNC_MODE=0`: the runtime's IBus client
+  (1.5.32) otherwise handles each key synchronously and calls `PostProcessKeyEvent`, which
+  older host daemons (e.g. 1.5.26) lack — one failed D-Bus round-trip per keystroke, laggy typing.
+- `tests/test_comments.py` (new) — unit tests (`python3 -m unittest tests.test_comments`).

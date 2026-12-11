@@ -13,6 +13,9 @@
       <object class="GtkOverlay" id="AppOverlay">
         <property name="name">FullscreenOverlay</property>
         <property name="child">
+          <!-- fork change: review-comments sidebar to the right of the editor -->
+          <object class="GtkBox">
+            <child>
           <object class="ApostrophePanels" id="panels">
             <property name="hexpand">true</property>
             <property name="content">
@@ -97,6 +100,15 @@ If you're unsure about the contents of this file, open it in the Restricted Prev
                 </child>
               </object>
             </property>
+          </object>
+            </child>
+            <child>
+              <object class="GtkRevealer" id="comments_revealer">
+                <property name="transition-type">slide-left</property>
+                <property name="transition-duration">220</property>
+                <property name="reveal-child">False</property>
+              </object>
+            </child>
           </object>
         </property>
         <child type="overlay">

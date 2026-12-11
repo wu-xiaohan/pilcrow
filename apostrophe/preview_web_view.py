@@ -112,6 +112,36 @@ class PreviewWebView(WebKit.WebView):
             -1, None, None, None, None
         )
 
+    # fork change: review comments from the preview. Reads the selected text,
+    # the rendered text just before it and how far into the document it
+    # starts, so the passage can be found in the Markdown source.
+    SELECTION_JS = """
+    (function() {
+        const sel = window.getSelection();
+        if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return "";
+        const range = sel.getRangeAt(0);
+        const ahead = document.createRange();
+        ahead.setStart(document.body, 0);
+        ahead.setEnd(range.startContainer, range.startOffset);
+        const before = ahead.toString();
+        const total = (document.body.textContent || "").length || 1;
+        return JSON.stringify({text: sel.toString(),
+                               before: before.slice(-400),
+                               fraction: before.length / total});
+    })();
+    """
+
+    def get_selection(self, callback):
+        """Calls `callback(dict)` with the selection, or `callback(None)`."""
+        def done(web_view, result):
+            try:
+                value = web_view.evaluate_javascript_finish(result)
+                data = json.loads(value.to_string()) if value.is_string() and value.to_string() else None
+            except Exception:
+                data = None
+            callback(data if data and data.get("text", "").strip() else None)
+        self.evaluate_javascript(self.SELECTION_JS, -1, None, None, None, done)
+
     def __init__(self):
         super().__init__()
 

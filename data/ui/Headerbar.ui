@@ -51,6 +51,14 @@
         <child type="end">
           <object class="PreviewLayoutSwitcher" id="preview_layout_switcher"/>
         </child>
+        <!-- fork change: review comments sidebar -->
+        <child type="end">
+          <object class="GtkToggleButton">
+            <property name="tooltip-text" translatable="yes">Comments — select text to comment or ask for an edit (Ctrl+Alt+C)</property>
+            <property name="action-name">win.comments</property>
+            <property name="icon-name">pilcrow-comment-symbolic</property>
+          </object>
+        </child>
         <child type="end">
           <object class="GtkToggleButton">
             <property name="tooltip-text" translatable="yes">Search in the File</property>
@@ -108,6 +116,11 @@
       <item>
         <attribute name="label" translatable="yes">Find and _Replace</attribute>
         <attribute name="action">win.find_replace</attribute>
+      </item>
+      <!-- fork change: review comments -->
+      <item>
+        <attribute name="label" translatable="yes">_Comments</attribute>
+        <attribute name="action">win.comments</attribute>
       </item>
     </section>
     <section>

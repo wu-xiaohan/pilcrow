@@ -11,3 +11,12 @@
 separator.sidebar {
   background: var(--sidebar-border-color);
 }
+
+/* fork change: review comments sidebar, legible on dark backgrounds */
+.comments-sidebar .suggestion-old {
+  color: #ff8c80;
+}
+
+.comments-sidebar .suggestion-new {
+  color: #8cd98c;
+}

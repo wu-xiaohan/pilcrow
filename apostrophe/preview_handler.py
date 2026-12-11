@@ -105,6 +105,8 @@ class PreviewHandler:
                 self.web_view.connect("decide-policy", self.on_click_link)
 
                 self.web_view.connect("context-menu", self.on_right_click)
+                # fork change: offer Add Comment on text selected in the preview
+                self.web_view.connect("context-menu", self.on_context_menu_comment)
 
                 # Bind the windows topbar height to the webview's top margin
                 self.window().connect("notify::topbars-height", self._update_preview_top_margin)
@@ -232,6 +234,24 @@ class PreviewHandler:
                                            WebKit.ContextMenuAction.GO_FORWARD,
                                            WebKit.ContextMenuAction.STOP]:
                 context_menu.remove(item)
+
+    # fork change: review comments from the preview
+    def on_context_menu_comment(self, _web_view, context_menu, hit_test):
+        action = self.window().lookup_action("add_comment")
+        if action is None or not hit_test.context_is_selection():
+            return False
+        context_menu.append(WebKit.ContextMenuItem.new_separator())
+        context_menu.append(WebKit.ContextMenuItem.new_from_gaction(
+            action, _("Add Comment"), None))
+        return False
+
+    def get_selection(self, callback):
+        """The preview's selection (see PreviewWebView.get_selection), or
+        None when the preview isn't showing."""
+        if not self.preview_visible or self.web_view is None:
+            callback(None)
+            return
+        self.web_view.get_selection(callback)
 
     def _get_preview_top_margin(self):
         if self.panels().layout in [PreviewLayout.HALF_WIDTH, PreviewLayout.FULL_WIDTH]:

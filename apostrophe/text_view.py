@@ -130,8 +130,13 @@ class ApostropheTextView(GtkSource.View):
         peek_item = Gio.MenuItem.new("Peek", 'text.open_inline_preview')
         peek_menu.append_item(peek_item)
 
+        # fork change: review comments
+        comment_menu = Gio.Menu()
+        comment_menu.append(_("Add Comment"), 'win.add_comment')
+
         # Context menu
         extra_menu = Gio.Menu()
+        extra_menu.append_section(None, comment_menu)
         extra_menu.append_section(None, peek_menu)
         extra_menu.append_section(None, spellchecking_menu)
 

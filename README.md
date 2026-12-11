@@ -24,11 +24,27 @@ quality-of-life features for focused, comfortable writing.
 - **Background sounds** — three header-bar icons (piano / nature / your own music)
   driving one ambient player; pauses with the Pomodoro timer, takes over with calm
   music during breaks; triple-click an icon for a volume slider.
+- **Review comments** — a comments sidebar (`Ctrl+Alt+C`) like a word processor's:
+  - comment on a passage or on the whole document, reply, resolve, and suggest an edit
+    that can be accepted with one click (`Ctrl+Z` undoes it);
+  - add comments from the editor **or the preview**: select text and right-click →
+    *Add Comment*, or press `Ctrl+Shift+M`. A selection in the preview is matched back to
+    the Markdown source;
+  - comments follow the text as you edit and are saved next to the document in
+    `<document>.comments.json`, so other tools can read and add to them live;
+  - **Ask Claude** (✦ on a comment) has [Claude Code](https://claude.com/claude-code)
+    answer the thread, research facts on the web and propose a rewrite.
+    **Review with Claude** copies a prompt for your own Claude session to comment on the
+    whole document. See [`docs/COMMENTS.md`](docs/COMMENTS.md).
 
 Everything Apostrophe already does — live preview, spellchecking, statistics, and
 export to PDF, Word/LibreOffice, LaTeX and HTML slideshows — still works.
 
 See [`CHANGES-fork.md`](CHANGES-fork.md) for the full, file-by-file list of changes.
+
+A separate native **macOS** version lives in
+[Pilcrow-macOS](https://github.com/wu-xiaohan/Pilcrow-macOS); this repository is the
+Linux (GTK) app.
 
 ## Install (Linux)
 
@@ -47,6 +63,21 @@ Pilcrow is distributed as a single-file **Flatpak bundle**.
    flatpak run org.gnome.gitlab.somas.Apostrophe
    ```
    The GNOME runtime it needs is pulled automatically from Flathub on first install.
+
+### Turning on Ask Claude
+
+Ask Claude runs the `claude` command installed on your system, outside the Flatpak
+sandbox. The app doesn't have that permission by default, because it lets the app run any
+command on your system. To allow it (needs [Claude Code](https://claude.com/claude-code)
+installed and signed in):
+
+```bash
+flatpak override --user --talk-name=org.freedesktop.Flatpak org.gnome.gitlab.somas.Apostrophe
+```
+
+Undo with `flatpak override --user --reset org.gnome.gitlab.somas.Apostrophe`. Claude gets
+web search and fetch only; it can't read or change your files.
+Review with Claude (copying a prompt) works without this.
 
 > Pilcrow keeps Apostrophe's application id, so it occupies the same slot as
 > upstream Apostrophe — install one or the other.
