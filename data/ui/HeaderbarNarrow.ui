@@ -137,6 +137,11 @@
         <attribute name="label" translatable="yes">Find and _Replace</attribute>
         <attribute name="action">win.find_replace</attribute>
       </item>
+      <!-- fork change: review comments -->
+      <item>
+        <attribute name="label" translatable="yes">_Comments</attribute>
+        <attribute name="action">win.comments</attribute>
+      </item>
     </section>
     <section>
       <item>

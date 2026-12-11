@@ -15,6 +15,9 @@
     <file compressed="true" alias="icons/scalable/actions/piano-symbolic.svg">media/icons/piano-symbolic.svg</file>
     <file compressed="true" alias="icons/scalable/actions/tree-symbolic.svg">media/icons/tree-symbolic.svg</file>
     <file compressed="true" alias="icons/scalable/actions/heart-symbolic.svg">media/icons/heart-symbolic.svg</file>
+    <!-- fork change: review-comment icons -->
+    <file compressed="true" alias="icons/scalable/actions/pilcrow-comment-symbolic.svg">media/icons/pilcrow-comment-symbolic.svg</file>
+    <file compressed="true" alias="icons/scalable/actions/pilcrow-sparkle-symbolic.svg">media/icons/pilcrow-sparkle-symbolic.svg</file>
     <file compressed="true" alias="style.css">media/css/gtk/style.css</file>
     <file compressed="true" alias="style-dark.css">media/css/gtk/style-dark.css</file>
     <file compressed="true" alias="style-hc.css">media/css/gtk/style-hc.css</file>

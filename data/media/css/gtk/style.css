@@ -451,3 +451,67 @@ progressbar.flag-pan progress {
       #ffd800,
       #21b1ff);
 }
+
+/* fork change: review comments sidebar */
+.comments-sidebar {
+  background-color: color-mix(in srgb, var(--view-bg-color) 96%, var(--view-fg-color));
+  box-shadow: inset 1px 0 var(--border-color);
+}
+
+.comments-sidebar .comment-card {
+  padding: 10px;
+  border-radius: 10px;
+  background-color: alpha(currentColor, 0.035);
+  box-shadow: inset 0 0 0 1px alpha(currentColor, 0.1);
+}
+
+.comments-sidebar .comment-card.active {
+  background-color: alpha(currentColor, 0.06);
+  box-shadow: inset 0 0 0 2px var(--accent-bg-color);
+}
+
+.comments-sidebar .comment-quote {
+  font-style: italic;
+  opacity: 0.75;
+  padding-left: 8px;
+  border-left: 3px solid alpha(#f0be28, 0.8);
+}
+
+.comments-sidebar .comment-reply {
+  padding-left: 6px;
+  padding-top: 4px;
+  border-left: 2px solid alpha(currentColor, 0.12);
+}
+
+.comments-sidebar .comment-suggestion {
+  padding: 8px;
+  border-radius: 6px;
+  background-color: alpha(#26a269, 0.08);
+}
+
+.comments-sidebar .suggestion-old {
+  color: #b2291f;
+}
+
+.comments-sidebar .suggestion-new {
+  color: #1f7a38;
+}
+
+.comments-sidebar .suggestion-accept {
+  background-color: #26a269;
+  color: white;
+}
+
+.comments-sidebar .comment-entry-frame {
+  border-radius: 8px;
+}
+
+.comments-sidebar .comment-entry {
+  background: transparent;
+}
+
+.comments-sidebar .claude-avatar {
+  border-radius: 9999px;
+  background-color: #d97857;
+  color: white;
+}

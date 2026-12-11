@@ -252,6 +252,21 @@
         Number of seconds between autosaves
       </description>
     </key>
+    <!-- fork change: review comments -->
+    <key name='comment-author' type='s'>
+      <default>''</default>
+      <summary>Comment author</summary>
+      <description>
+        The name your review comments are signed with.
+      </description>
+    </key>
+    <key name='claude-cli-path' type='s'>
+      <default>''</default>
+      <summary>Claude Code executable</summary>
+      <description>
+        Path to the claude command used by Ask Claude. Empty: look in the usual install locations.
+      </description>
+    </key>
 
   </schema>
 

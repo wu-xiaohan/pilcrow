@@ -41,6 +41,8 @@ from apostrophe.text_view_format_inserter import FormatInserter
 from apostrophe.preview_security import PreviewSecurityHandler
 from apostrophe.pride import apply_seasonal_style
 from apostrophe.sized_bin import ApostropheSizedBin
+# fork change: review comments sidebar
+from apostrophe.comments import CommentsController, CommentsSidebar
 
 LOGGER = logging.getLogger('apostrophe')
 
@@ -63,6 +65,7 @@ class MainWindow(Adw.ApplicationWindow):
     discard_infobar = Gtk.Template.Child()
     preview_spinner = Gtk.Template.Child()
     webview_snapshot = Gtk.Template.Child()
+    comments_revealer = Gtk.Template.Child()
 
     headerbars_breakpointbin = Gtk.Template.Child()
     headerbars_breakpoint = Gtk.Template.Child()
@@ -157,6 +160,15 @@ class MainWindow(Adw.ApplicationWindow):
         # Search and replace initialization
         self.searchbar.attach(self.textview)
 
+        # fork change: review comments, in a sidebar that slides in on the right
+        self.comments = CommentsController(self.textview)
+        self.comments_sidebar = CommentsSidebar(self.comments)
+        self.bind_property("topbars-height", self.comments_sidebar, "margin-top",
+                           GObject.BindingFlags.SYNC_CREATE)
+        self.comments_revealer.set_child(self.comments_sidebar.clamped())
+        self.comments.bind_property("is-open", self.comments_revealer, "reveal-child",
+                                    GObject.BindingFlags.SYNC_CREATE)
+
         # Hemingway Toast
         self.hemingway_toast = Adw.Toast.new(_("Text can't be deleted while on Hemingway mode"))
         self.hemingway_toast.set_timeout(3)
@@ -183,6 +195,14 @@ class MainWindow(Adw.ApplicationWindow):
 
         action = Gio.SimpleAction.new("show_hemingway_help", None)
         action.connect("activate", self.show_hemingway_help)
+        self.add_action(action)
+
+        # fork change: comments
+        action = Gio.PropertyAction.new("comments", self.comments, "is-open")
+        self.add_action(action)
+
+        action = Gio.SimpleAction.new("add_comment", None)
+        action.connect("activate", self.add_comment)
         self.add_action(action)
 
         action = Gio.PropertyAction.new("fullscreen", self, "is-fullscreen")
@@ -341,6 +361,18 @@ class MainWindow(Adw.ApplicationWindow):
     def on_preview_window_close(self, *args, **kwargs):
         self.preview = False
 
+    # fork change: Add Comment works on the editor's selection, or, while the
+    # editor isn't focused and the preview is showing, on the preview's.
+    def add_comment(self, *args):
+        if self.textview.has_focus() or not self.preview:
+            self.comments.request_composer()
+            return
+
+        def got(selection):
+            if not self.comments.request_composer_from_preview(selection):
+                self.comments.request_composer()
+        self.preview_handler.get_selection(got)
+
     def toggle_preview(self, *args, **kwargs):
         """Toggle the preview mode
         """
@@ -479,6 +511,8 @@ class MainWindow(Adw.ApplicationWindow):
 
             self.update_headerbar_title()
             self.did_change = False
+            # fork change: the comments sidecar follows the document (first save / Save As)
+            self.comments.begin(self._comments_path(), new_content=False)
             # We add a 1ms delay to the call to avoid race conditions
             # see #456
             GLib.timeout_add(500, self._set_file_monitor, None, 0)
@@ -615,6 +649,8 @@ class MainWindow(Adw.ApplicationWindow):
             return
         else:
             self.textview.set_text(decoded)
+            # fork change: load this document's review comments
+            self.comments.begin(self._comments_path(), new_content=True)
 
             self.preview_security_handler.assert_security_risk(decoded)
             start_iter = self.textview.get_buffer().get_start_iter()
@@ -686,6 +722,7 @@ class MainWindow(Adw.ApplicationWindow):
 
             self.did_change = False
             self.current.gfile = None
+            self.comments.new_document()   # fork change
             self.preview_security_handler.set_file_security_level(PreviewSecurity.UNRESTRICTED)
             self.update_headerbar_title(False, False)
 
@@ -781,6 +818,7 @@ class MainWindow(Adw.ApplicationWindow):
         LOGGER.info('close request called')
 
         if self.close_anyway:
+            self.comments.end()   # fork change: write pending comment changes
             self.run_dispose()
             return False
 
@@ -853,6 +891,14 @@ class MainWindow(Adw.ApplicationWindow):
         if self.snapshot:
             self.get_application().delete_snapshot(self.snapshot)
             self.snapshot = None
+
+    def _comments_path(self):
+        """Local path of the document (comments live next to it), or None
+        for untitled, remote or bundled (resource://) documents."""
+        gfile = self.current.gfile
+        if gfile is None or not gfile.is_native():
+            return None
+        return gfile.get_path()
 
     def do_dispose(self):
         self.delete_snapshot()

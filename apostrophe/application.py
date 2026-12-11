@@ -152,6 +152,9 @@ class Application(Adw.Application):
         self.set_accels_for_action("win.fullscreen", ["F11"])
         self.set_accels_for_action("win.find", ["<Ctl>f"])
         self.set_accels_for_action("win.find_replace", ["<Ctl>h"])
+        # fork change: comments
+        self.set_accels_for_action("win.comments", ["<Ctl><Alt>c"])
+        self.set_accels_for_action("win.add_comment", ["<Ctl><Shift>m"])
         self.set_accels_for_action("app.spellcheck", ["F7"])
 
         self.set_accels_for_action("app.new-window", ["<Ctl>n"])
